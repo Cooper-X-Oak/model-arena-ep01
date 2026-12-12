@@ -83,72 +83,84 @@ const EN_RUNS = {
     title: "Steampunk Airship Port (Blender 5.2)",
     summary: "30,822 procedural voxels forming a floating island, brass docking tower, departing airship & golden sunset clouds. Rendered 8s 720p/24fps with zero bad frames.",
     caveat: "10 agent steps used 1.10M input tokens (94.6% cached: $1.87 vs $9.33 uncached).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python to procedurally model a 4,000+ voxel Steampunk Airship Port and render an 8s 1280x720 24fps film plus HD cover. Include floating rock islands, brass docking tower, departing propeller airship, rising steam particles, golden sunset clouds, and verify via ffprobe.",
     media: ["Film (8s)", "HD Cover"]
   },
   "t09-mini-simcity": {
     title: "Mini SimCity (Playable 2.5D Sandbox)",
     summary: "Zero-dependency single HTML isometric city builder with zoning, auto traffic, day/night lights & live civic feed. Passed offline Playwright checks with zero errors.",
     caveat: "14 self-check turns used 1.33M input tokens (95.5% cached: $2.34 vs $11.50 uncached).",
+    prompt: "Create a zero-dependency single-file offline HTML isometric 2.5D/3D Mini SimCity sandbox: click tiles to build residential/commercial/park/road zones, animated cars, day/night lighting toggle, population/budget/happiness HUD, live civic event feed, and one-click sample city generator.",
     media: ["Live Canvas", "HD Cover"]
   },
   "t10-lowpoly-planet": {
     title: "Low-Poly Tiny Planet Explorer",
     summary: "Zero-dependency single HTML 3D planet walker with WASD/mouse spherical movement, day/night toggle, orbiting satellite & procedural terrain regeneration.",
     caveat: "15 self-check turns used 1.26M input tokens (95.2% cached: $2.34 vs $10.98 uncached).",
+    prompt: "Create a zero-dependency single-file offline HTML interactive 3D Low-Poly Tiny Planet Explorer: a floating green ocean planet with snow peaks, pine forest, warm cabin, drifting clouds, and orbiting satellite. Support WASD/mouse spherical walking, day/night toggle, and procedural terrain regeneration.",
     media: ["Live Canvas", "HD Cover"]
   },
   "t04-ink-waterfall": {
     title: "Chinese Ink Wash Waterfall (Blender 5.2)",
     summary: "Stylized cel-shaded ink mountains on rice-paper texture, crimson sun & pavilion, animated waterfall mist and drifting lone boat. 8s 192-frame render.",
     caveat: "13 turns used 1.40M input tokens (95.6% cached: $2.17 vs $11.82 uncached).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python to build a stylized Chinese Ink Wash Waterfall scene and render an 8s 1280x720 24fps film plus HD cover. Include warm rice-paper backdrop, layered ink-wash peaks, animated cascading waterfall and mist, crimson cliff pavilion, drifting lone boat, and verify via ffprobe.",
     media: ["Film (8s)", "HD Cover"]
   },
   "t05-clockwork-tower": {
     title: "Brass Clockwork Tower (Blender 5.2)",
     summary: "12 brass & steel gears meshing at true gear ratios (passed 2,304 phase checks), illuminated Roman dial, pendulum & rim-lit steel frame. Zero clipping.",
     caveat: "Heavy metallic PBR took 48m03s total; 1.89M input tokens ($2.84 cached / $15.59 full).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python to model and render an 8s 1280x720 24fps Brass Clockwork Tower film plus HD cover. Build at least 12 accurately meshing brass/steel gears rotating at true gear ratios, swinging pendulum, glowing Roman numeral dial, dramatic metallic rim lighting, and verify via ffprobe.",
     media: ["Film (8s)", "HD Cover"]
   },
   "t01-cyber-rain": {
     title: "Cyberpunk Rainy Neon Street (Blender 5.2)",
     summary: "Procedural Chinese neon signs, wet asphalt reflections, rain streaks & hovering cars rendered headlessly via Blender 5.2 EEVEE. 8s 720p/24fps, zero defects.",
     caveat: "16 iterations used 2.02M input tokens (96.9% cached: $2.72 vs $16.81 uncached).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python to model and render an 8s 1280x720 24fps Cyberpunk Rainy Neon Street film plus HD cover. Include wet reflective asphalt, multi-layer neon Chinese signs, steam pipes, falling rain streaks, hovering cars, EEVEE volumetric fog & reflections, and verify via ffprobe.",
     media: ["Film (8s)", "HD Cover"]
   },
   "t02-clay-bakery": {
     title: "Claymation Mini Bakery (Blender 5.2)",
     summary: "Hand-crafted clay rounded roofs, spinning windmill sign, warm brick oven & bunny holding bread with tilt-shift orbit camera. Passed on first render.",
     caveat: "Took 22m23s across 14 turns ($2.46 cached / $14.76 uncached).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python to model and render an 8s 1280x720 24fps Claymation Mini Bakery stop-motion film plus HD cover. Use soft rounded handcrafted clay shaders, warm window lighting, spinning windmill sign, glowing brick oven, tilt-shift shallow DoF orbit camera, and verify via ffprobe.",
     media: ["Film (8s)", "HD Cover"]
   },
   "t03-vangogh-3d": {
     title: "Van Gogh Starry Night 3D Flythrough",
     summary: "Hundreds of glowing 3D impasto brushstrokes forming swirling stars, crescent moon, cypress silhouettes & village church with cinematic push-in camera.",
     caveat: "15 iterations used 1.45M input tokens (95.8% cached: $2.17 vs $12.16 uncached).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python to reconstruct Van Gogh's Starry Night as an explorable 3D world and render an 8s 1280x720 24fps flythrough film plus HD cover. Build hundreds of glowing 3D swirling brushstroke meshes, crescent moon, dark cypress silhouettes, warm village church, and verify via ffprobe.",
     media: ["Film (8s)", "HD Cover"]
   },
   "blender-voxel": {
     title: "Sunset Lighthouse Harbor (Blender Voxel)",
     summary: "5,686 batched voxels (19 meshes) with lighthouse, cottages, pier, sailing boat, seagulls & ocean reflections. Headless Blender 5.2 EEVEE 8s film, zero defects.",
     caveat: "13 turns used 1.82M input tokens (96.3% cached: $2.76 vs $15.39 uncached).",
+    prompt: "Drive local Blender 5.2.0 headlessly with Python (open theme): procedurally batch-build a 3,000+ high-density voxel world with 5+ PBR/emissive materials, scene animations, and cinematic 3D orbit camera. Render 3 HD preview frames plus an 8s 720p/24fps MP4 and verify via ffprobe.",
     media: ["Film (8s)", "Angle 01", "Angle 02", "Angle 03"]
   },
   "code2video-loop": {
     title: "AI Evolution · Visual Self-Critique Loop",
     summary: "Fed back 4 keyframes from v1; Astra spotted repetitive layouts immediately and rebuilt 3 distinct motion-graphics acts with Web Audio soundtrack.",
     caveat: "16 Playwright verification loops consumed 1.79M input tokens (~10 min).",
+    prompt: "Attached are 4 keyframes extracted from your v1 short-first.html video. Bluntly identify the 3 most obvious visual/layout flaws, then build an upgraded short-revised.html (20s, 1280x720, Web Audio soundtrack & native WebM export) with distinct visual composition per act.",
     media: ["Revised Film", "Original v1", "Act 2", "Act 3"]
   },
   "code2video-first": {
     title: "AI Evolution · Offline Single-HTML Film",
     summary: "Zero-dependency 20s 3-act Canvas animation with Web Audio synth soundtrack and native WebM export. Ran cleanly on first try with zero console errors.",
     caveat: "Stalled >12m on high effort; switching to medium finished cleanly in 3m48s.",
+    prompt: "Create a zero-dependency single-file short-first.html (pure Canvas + Web Audio API) for a 20s 1280x720 motion-graphics film titled 'AI Model Evolution: From Chat to Multimodal Loop' with 3 animated acts, synth audio, and native WebM video export.",
     media: ["Film (20s)", "Act 1", "Act 2", "Act 3"]
   },
   "showcase-build": {
     title: "Screenshot-to-Site · 3D Sphere Gallery v1",
     summary: "Rebuilt the dark 3D sphere gallery & Range-enabled local server from a single reference screenshot; passed 17 headless Playwright checks with zero errors.",
     caveat: "High visual fidelity, later upgraded to 3-tier adaptive non-repeating layout.",
+    prompt: "Replicate the attached dark 3D sphere gallery UI screenshot as an offline web showcase for Model Arena EP01 (sphere/grid switching, search, filters, video lightbox & cost ledger), plus a local Range-enabled server, and verify zero errors via headless Playwright.",
     media: ["Screenshot"]
   }
 };
@@ -158,6 +170,7 @@ const rTitle = (r) => (lang === "en" && EN_RUNS[r.id]?.title) || r.title;
 const rTrack = (r) => t().tracks[r.track] || r.track;
 const rSummary = (r) => (lang === "en" && EN_RUNS[r.id]?.summary) || r.summary;
 const rCaveat = (r) => (lang === "en" && EN_RUNS[r.id]?.caveat) || r.caveat;
+const rPrompt = (r) => (lang === "en" && EN_RUNS[r.id]?.prompt) || r.prompt;
 const rMediaLabel = (r, i, fallback) => (lang === "en" && EN_RUNS[r.id]?.media?.[i]) || fallback;
 
 // Pure visual 3D / Code2Video showcase runs (zero repeated cards, zero non-visual text clutter)
@@ -726,7 +739,7 @@ function renderDetailInfo() {
          <div class="i-cell"><dt>${L.kIn}</dt><dd>${fmtWan(item.input)} · ${item.cacheRate.toFixed(1)}%</dd></div>
          <div class="i-cell"><dt>${L.kOut}</dt><dd>${fmtNum(item.output)}</dd></div>
        </dl>`
-    : `<div class="prompt-box">${item.prompt}</div>
+    : `<div class="prompt-box">${rPrompt(item)}</div>
        <button class="copy-btn" id="copy-prompt" type="button">${L.copyPrompt}</button>`;
 
   $("#d-info").innerHTML = `<div class="i-tabs">
@@ -735,7 +748,7 @@ function renderDetailInfo() {
   </div>${body}`;
   $$("#d-info .i-tabs button").forEach((b) => { b.onclick = () => { state.infoTab = b.dataset.t; renderDetailInfo(); }; });
   const cp = $("#copy-prompt");
-  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(item.prompt); toast(L.toastPrompt); } catch {} };
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(rPrompt(item)); toast(L.toastPrompt); } catch {} };
 }
 
 function openBill() {
