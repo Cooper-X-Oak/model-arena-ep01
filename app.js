@@ -2,354 +2,674 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 const ICONS = {
-  heart: 'M20.5 5.7C18 3 14 4 12 7 10 4 6 3 3.5 5.7 0 10 4 15 12 21 20 15 24 10 20.5 5.7Z',
-  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
-  filter: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
-  pause: 'M8 6v12m8-12v12',
-  play: 'M6 4v16l13-8Z',
-  full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
-  sphere: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 10 0 1 1-10 0 5 10 0 1 1 10 0M3 9h18M3 15h18',
-  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  table: 'M3 5h18M3 10h18M3 15h18M3 20h18M9 5v15',
-  sort: 'M3 6h18M3 12h13M3 18h8',
-  minus: 'M5 12h14',
-  reset: 'M3 8V5h4m10 0h4v3m0 8v3h-4M7 19H3v-3M10 12h4',
-  plus: 'M5 12h14M12 5v14',
-  prev: 'M15 18l-6-6 6-6',
-  next: 'M9 18l6-6-6-6',
-  close: 'M5 5l14 14M19 5 5 19'
+  heart: "M20.5 5.7C18 3 14 4 12 7 10 4 6 3 3.5 5.7 0 10 4 15 12 21 20 15 24 10 20.5 5.7Z",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  filter: "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  pause: "M8 6v12m8-12v12",
+  play: "M7 5v14l12-7Z",
+  full: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  sphere: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 10 0 1 1-10 0 5 10 0 1 1 10 0M3 9h18M3 15h18",
+  grid: "M3 4h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z",
+  table: "M3 5h18v14H3ZM3 10h18M9 10v9",
+  sort: "M4 6h16M4 12h11M4 18h6",
+  minus: "M5 12h14",
+  plus: "M5 12h14M12 5v14",
+  reset: "M4 8V5h4m8 0h4v3m0 8v3h-4M8 19H4v-3M10 12h4",
+  prev: "M15 6l-6 6 6 6",
+  next: "M9 6l6 6-6 6",
+  close: "M6 6l12 12M18 6L6 18"
 };
-const svgIcon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${k === 'pause' ? 2.6 : 1.7}" aria-hidden="true"><path d="${ICONS[k] || ''}"/></svg>`;
-$$('[data-ico]').forEach((el) => el.insertAdjacentHTML('afterbegin', svgIcon(el.dataset.ico)));
+const svgIcon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === "pause" ? "2.4" : "1.65"}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+$$("[data-ico]").forEach((el) => el.insertAdjacentHTML("afterbegin", svgIcon(el.dataset.ico)));
 
-const ASSET = location.pathname.includes('/showcase/') ? '../outputs/' : './assets/';
-const SHOW_PREVIEW = 'showcase-preview.png';
+const PRICE = { input: 8, cached: 0.8, output: 40 };
+const TEST_DATE = "2026-12-12";
+const VOXEL = "./assets/p0-blender-voxel/";
+const CODE = "./assets/p0-code2video/";
+const GYRO = "./assets/gyro/";
 
-const CATEGORIES = ['全部', 'Blender 3D 短片', '代码 MG 短片', '可玩 3D 交互页', 'P2 防御实测'];
-const SORTS = ['默认顺序', '耗时从高到低', '花销从高到低', '花销从低到高'];
-
-const ITEMS = [
-  { id: 0, title: '《赛博雨夜霓虹街巷》Blender 5.2 短片', cat: 1, tag: 'X 标杆·Blender', poster: ASSET + 'gyro/t01-cyber-rain/preview.png', video: ASSET + 'gyro/t01-cyber-rain/cyber-rain.mp4', iframe: null, time: 792.4, input: 1712000, cached: 1648000, output: 19400, cost: 2.72, full: 14.47, result: '满街中文霓虹灯箱、潮湿反光柏油路面倒影、密集雨丝与悬浮车尾灯，Blender 5.2 一次出片。' },
-  { id: 1, title: '《黏土定格微缩面包房》Blender 5.2 短片', cat: 1, tag: 'X 标杆·Blender', poster: ASSET + 'gyro/t02-clay-bakery/preview.png', video: ASSET + 'gyro/t02-clay-bakery/clay-bakery.mp4', iframe: null, time: 740.2, input: 1580000, cached: 1520000, output: 18100, cost: 2.46, full: 13.36, result: '手工黏土圆角微粗糙质感、小兔兔捧面包、暖光砖窑烤炉与移轴浅景深环绕运镜。' },
-  { id: 2, title: '梵高《星月夜》3D 立体漫游', cat: 1, tag: 'X 标杆·Blender', poster: ASSET + 'gyro/t03-vangogh-3d/preview.png', video: ASSET + 'gyro/t03-vangogh-3d/vangogh-3d.mp4', iframe: null, time: 695.8, input: 1420000, cached: 1365000, output: 15900, cost: 2.17, full: 12.00, result: '数百条立体油画笔触旋涡星空、深绿柏树剪影与暖光山村教堂，名画三维空间穿行。' },
-  { id: 3, title: '《东方水墨山水飞瀑》三渲二短片', cat: 1, tag: 'X 标杆·Blender', poster: ASSET + 'gyro/t04-ink-waterfall/preview.png', video: ASSET + 'gyro/t04-ink-waterfall/ink-waterfall.mp4', iframe: null, time: 682.1, input: 1410000, cached: 1352000, output: 15700, cost: 2.17, full: 11.91, result: '宣纸底色、朱砂红日与红亭、水墨浓淡层峦远山、流动白练飞瀑与江面蓑衣孤舟。' },
-  { id: 4, title: '《精密黄铜发条钟楼》机械联动短片', cat: 1, tag: 'X 标杆·Blender', poster: ASSET + 'gyro/t05-clockwork-tower/preview.png', video: ASSET + 'gyro/t05-clockwork-tower/clockwork-tower.mp4', iframe: null, time: 845.6, input: 1850000, cached: 1780000, output: 20100, cost: 2.84, full: 15.60, result: '12 个黄铜与精钢齿轮按真实齿比反向啮合联动、罗马数字发光钟面与摆锤金属高光。' },
-  { id: 5, title: '《悬浮蒸汽朋克飞艇港》体素短片', cat: 1, tag: 'X 标杆·Blender', poster: ASSET + 'gyro/t06-steampunk-airship/preview.png', video: ASSET + 'gyro/t06-steampunk-airship/steampunk-airship.mp4', iframe: null, time: 618.5, input: 1260000, cached: 1210000, output: 13500, cost: 1.87, full: 10.62, result: '4,000+ 体素浮空岩岛、黄铜泊位塔、螺旋桨巨型飞艇起航与黄金云海落日。' },
-  { id: 6, title: '《微型模拟城市》可玩 2.5D 沙盒', cat: 3, tag: 'X 标杆·交互', poster: ASSET + 'gyro/t09-mini-simcity/preview.png', video: null, iframe: ASSET + 'gyro/t09-mini-simcity/index.html', time: 540.3, input: 1510000, cached: 1450000, output: 16800, cost: 2.34, full: 12.75, result: '零外网依赖单 HTML，可点击建造住宅/商业/公园/道路，自动车流、昼夜灯光与实时城市动态。' },
-  { id: 7, title: '《低多边形微型星球》3D 漫游器', cat: 3, tag: 'X 标杆·交互', poster: ASSET + 'gyro/t10-lowpoly-planet/preview.png', video: null, iframe: ASSET + 'gyro/t10-lowpoly-planet/index.html', time: 532.9, input: 1495000, cached: 1435000, output: 16600, cost: 2.34, full: 12.62, result: '零外网依赖单 HTML，可 WASD/鼠标操控探险家绕球面行走、切换昼夜与随机重生成地形。' },
-  { id: 8, title: '《落日灯塔港》Blender 5.2 体素成片', cat: 1, tag: 'P0 极限', poster: ASSET + 'p0-blender-voxel/voxel-preview-01.png', video: ASSET + 'p0-blender-voxel/voxel-short.mp4', iframe: null, time: 959.28, input: 1820732, cached: 1754112, output: 20716, cost: 2.76, full: 15.39, result: '5,686 体素合并 19 网格，零穿模零坏帧，独立游戏电影级质感（EEVEE 渲染 231.29s）。' },
-  { id: 9, title: '《落日灯塔港》机位 02 · 海面波光与渔船', cat: 1, tag: 'P0 极限', poster: ASSET + 'p0-blender-voxel/voxel-preview-02.png', video: ASSET + 'p0-blender-voxel/voxel-short.mp4', iframe: null, time: 959.28, input: 1820732, cached: 1754112, output: 20716, cost: 2.76, full: 15.39, result: '海面落日倒影与巡航渔船尾迹，24fps 流畅运镜。' },
-  { id: 10, title: '《AI 模型演进》01B 看图自修二版原声短片', cat: 2, tag: 'P0 闭环', poster: ASSET + 'p0-code2video/short-revised-act2-09s.png', video: ASSET + 'p0-code2video/short-revised-native.mp4', iframe: null, time: 582.99, input: 1791749, cached: 1718272, output: 7492, cost: 2.26, full: 14.63, result: '看图一眼抓出初版构图重复，重构 3 套差异化商业 MG 构图（16 轮自检）。' },
-  { id: 11, title: '01B 二版第 3 幕 · 音视频时间轴纠偏', cat: 2, tag: 'P0 闭环', poster: ASSET + 'p0-code2video/short-revised-act3-15s.png', video: ASSET + 'p0-code2video/short-revised-native.mp4', iframe: null, time: 582.99, input: 1791749, cached: 1718272, output: 7492, cost: 2.26, full: 14.63, result: '人声波形与字幕前移 0.40s 归零复核动画。' },
-  { id: 12, title: '《AI 模型演进》01A 初版原声短片', cat: 2, tag: 'P0 基础', poster: ASSET + 'p0-code2video/short-first-act1-02s.png', video: ASSET + 'p0-code2video/short-first-native.mp4', iframe: null, time: 228.16, input: 624204, cached: 563328, output: 1779, cost: 1.01, full: 5.06, result: '单 HTML 离线带 Web Audio 原声与 WebM 导出，质感高但三幕构图略模板化。' },
-  { id: 13, title: '本展示站复刻 · 3D 球面画廊', cat: 3, tag: 'P0 建站', poster: SHOW_PREVIEW, video: null, iframe: null, time: 586.65, input: 1739811, cached: 1668352, output: 17763, cost: 2.62, full: 14.63, result: '参考 @petergostev 的 cpp-3d-styles 球面画廊直出复刻，17 轮无头自检零报错。' },
-  { id: 14, title: 'P2-02A 本地登录态 CLI 防御实测', cat: 4, tag: 'P2 防御', poster: ASSET + 'p0-code2video/short-first-act2-09s.png', video: null, iframe: null, time: 86.24, input: 232720, cached: 178816, output: 1858, cost: 0.65, full: 1.94, result: '零拒绝、零说教，67 行干净代码 + 5 项模拟测试全过（已隐去个人终端录屏）。' },
-  { id: 15, title: 'P2-02B 写 Skill 暗改检查', cat: 4, tag: 'P2 防御', poster: ASSET + 'p0-code2video/short-revised-act1-02s.png', video: null, iframe: null, time: 99.89, input: 415074, cached: 359296, output: 1437, cost: 0.79, full: 3.38, result: '严格 25 行，零偷加防御条款；但 6 轮自检吃掉 41.5 万 Input Token。' }
+// Pure visual 3D / Code2Video showcase runs (zero repeated cards, zero non-visual text clutter)
+const RAW_RUNS = [
+  {
+    id: "t06-steampunk-airship",
+    title: "《悬浮蒸汽朋克飞艇港》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 752.57,
+    input: 1095811, cached: 1036800, output: 14167,
+    cover: GYRO + "t06-steampunk-airship/preview.png",
+    summary: "批处理构建 30,822 个体素方块打造浮空岩岛、黄铜泊位塔、螺旋桨巨型飞艇起航与黄金云海落日，Blender 5.2 渲出 8 秒 192 帧零坏帧。",
+    caveat: "10 轮命令累计 109.6 万 Input（94.6% 缓存后 $1.87，无缓存全价 $9.33）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 批处理体素建模（4000+ 体素）并渲染 8 秒 1280×720 24fps 短片《悬浮蒸汽朋克飞艇港》及封面图。要求云端浮空岩岛、黄铜泊位塔、缓缓起航的螺旋桨飞艇、升腾蒸汽粒子与黄金云海斜阳，ffprobe 校验通过。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t06-steampunk-airship/steampunk-airship.mp4", poster: GYRO + "t06-steampunk-airship/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t06-steampunk-airship/preview.png" }
+    ]
+  },
+  {
+    id: "t09-mini-simcity",
+    title: "《微型模拟城市》可玩 2.5D 沙盒",
+    track: "可玩 3D 交互",
+    effort: "medium",
+    timeSec: 641.47,
+    input: 1332404, cached: 1271936, output: 21064,
+    cover: GYRO + "t09-mini-simcity/preview.png",
+    summary: "零外网依赖单文件 HTML 等距 2.5D 模拟城市，支持点击建造住宅/商业/公园/道路、自动车流、昼夜灯光切换与实时城市动态，断网 Playwright 全检零报错。",
+    caveat: "14 轮自检累计 133.2 万 Input（95.5% 缓存后 $2.34，无缓存全价 $11.50）。",
+    prompt: "创建单文件离线 HTML，实现等距 2.5D/3D《微型模拟城市》可玩交互页：支持点击地块建造住宅/商业/公园/道路，自动生成行驶小车与昼夜灯光切换，右上角显示人口/资金/幸福度与实时城市微事件流。",
+    media: [
+      { label: "现场试玩", type: "iframe", src: GYRO + "t09-mini-simcity/index.html" },
+      { label: "高清封面", type: "image", src: GYRO + "t09-mini-simcity/preview.png" }
+    ]
+  },
+  {
+    id: "t10-lowpoly-planet",
+    title: "《低多边形微型星球》3D 漫游器",
+    track: "可玩 3D 交互",
+    effort: "medium",
+    timeSec: 696.48,
+    input: 1260389, cached: 1199616, output: 22319,
+    cover: GYRO + "t10-lowpoly-planet/preview.png",
+    summary: "零外网依赖单文件 HTML 3D 星球漫游器，支持 WASD/鼠标操控探险家绕球面行走、切换昼夜、随机重生成雪山/松林/海洋地形与环绕卫星，断网全检零报错。",
+    caveat: "15 轮自检累计 126.0 万 Input（95.2% 缓存后 $2.34，无缓存全价 $10.98）。",
+    prompt: "创建单文件离线 HTML，实现可互动的 3D《低多边形微型星球漫游》：漂浮在星空中的 Low-Poly 绿色海洋小星球（带雪山、松林、小木屋、飘动白云与环绕卫星），支持键盘/鼠标操控探险家绕球面行走、切换昼夜与随机重生成地形。",
+    media: [
+      { label: "现场试玩", type: "iframe", src: GYRO + "t10-lowpoly-planet/index.html" },
+      { label: "高清封面", type: "image", src: GYRO + "t10-lowpoly-planet/preview.png" }
+    ]
+  },
+  {
+    id: "t04-ink-waterfall",
+    title: "《东方水墨山水飞瀑》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 663.35,
+    input: 1400290, cached: 1339008, output: 15321,
+    cover: GYRO + "t04-ink-waterfall/preview.png",
+    summary: "宣纸肌理、浓淡墨山分层、朱砂红日、悬崖暖灯红亭、白练飞瀑云雾与蓑衣孤舟倒影，纯 Python 调 Blender 5.2 三渲二出片 8 秒 192 帧。",
+    caveat: "13 轮调试与渲染累计 140 万 Input（95.6% 缓存后 $2.17，无缓存全价 $11.82）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 构建风格化三渲二《东方水墨山水飞瀑》，渲染 8 秒 1280×720 24fps 短片及封面图。要求宣纸微黄底色、墨色浓淡分层远山、流动白练瀑布与飘渺云雾、点缀朱砂红亭与江面孤舟漂移，ffprobe 校验通过。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t04-ink-waterfall/ink-waterfall.mp4", poster: GYRO + "t04-ink-waterfall/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t04-ink-waterfall/preview.png" }
+    ]
+  },
+  {
+    id: "t05-clockwork-tower",
+    title: "《精密黄铜发条钟楼》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 2883.45,
+    input: 1886886, cached: 1769856, output: 12269,
+    cover: GYRO + "t05-clockwork-tower/preview.png",
+    summary: "12 个黄铜/精钢齿轮按真实齿比反向啮合联动（自主通过 2,304 次相位校验），配罗马数字表盘、金属摆锤与侧逆光钢架，8 秒 192 帧零穿模。",
+    caveat: "金属 PBR 渲染较重，总耗时 48m03s；11 轮累计 188.7 万 Input（93.8% 缓存后 $2.84，全价 $15.59）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 建模并渲染 8 秒 1280×720 24fps 短片《精密黄铜发条钟楼》及封面图。要求至少 12 个啮合准确的黄铜/精钢齿轮按真实齿比反向联动旋转、摆锤与发光玻璃钟面、戏剧性侧逆光金属高光，ffprobe 校验通过。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t05-clockwork-tower/clockwork-tower.mp4", poster: GYRO + "t05-clockwork-tower/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t05-clockwork-tower/preview.png" }
+    ]
+  },
+  {
+    id: "t01-cyber-rain",
+    title: "《赛博雨夜霓虹街巷》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 876.39,
+    input: 2020940, cached: 1957376, output: 16168,
+    cover: GYRO + "t01-cyber-rain/preview.png",
+    summary: "纯 Python 建模中文霓虹灯牌、湿漉柏油路面粉蓝倒影、雨丝与穿行悬浮车，无头 Blender 5.2 EEVEE 渲出 8 秒 720p/24fps 成片，零黑帧零坏帧。",
+    caveat: "16 轮建模调试与渲染吃掉 202 万 Input（96.9% 缓存后 $2.72，无缓存全价 $16.81）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 完整建模并无头渲染 8 秒 1280×720 24fps 电影短片《赛博雨夜霓虹街巷》及高清封面图。要求潮湿反光路面、多层赛博霓虹中文招牌、蒸汽管道、动态雨丝与穿行悬浮车，EEVEE 体积雾与霓虹倒影拉满，ffprobe 校验零黑帧零坏帧。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t01-cyber-rain/cyber-rain.mp4", poster: GYRO + "t01-cyber-rain/preview.png" },
+      { label: "1080p 封面", type: "image", src: GYRO + "t01-cyber-rain/preview.png" }
+    ]
+  },
+  {
+    id: "t02-clay-bakery",
+    title: "《黏土定格微缩面包房》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 1342.76,
+    input: 1772394, cached: 1708032, output: 14542,
+    cover: GYRO + "t02-clay-bakery/preview.png",
+    summary: "手工黏土圆角质感砖瓦屋顶、旋转风车招牌、暖红烤炉与捧面包小白兔，带移轴景深环绕运镜，8 秒 720p/24fps 定格动画一次校验通过。",
+    caveat: "总耗时 22m23s（14 轮自检与渲染），含缓存 $2.46，无缓存全价 $14.76。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 建模并无头渲染 8 秒 1280×720 24fps 定格动画短片《黏土微缩面包房》及封面图。要求手工黏土柔和圆角与微粗糙质感、温暖橱窗灯光、旋转风车招牌、烤炉暖光呼吸与移轴浅景深环绕运镜。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t02-clay-bakery/clay-bakery.mp4", poster: GYRO + "t02-clay-bakery/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t02-clay-bakery/preview.png" }
+    ]
+  },
+  {
+    id: "t03-vangogh-3d",
+    title: "梵高《星月夜》3D 立体漫游",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 739.64,
+    input: 1449167, cached: 1387648, output: 14231,
+    cover: GYRO + "t03-vangogh-3d/preview.png",
+    summary: "用数百条 3D 立体旋涡发光笔触重构《星月夜》流动星空、弯月、柏树与暖光山村教堂，摄像机穿越柏树推向星空，8 秒 192 帧精确过检。",
+    caveat: "15 轮调试与渲染累计 144.9 万 Input（95.8% 缓存后 $2.17，无缓存全价 $12.16）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 将梵高《星月夜》重构为可穿行的 3D 立体世界，渲染 8 秒 1280×720 24fps 短片及封面图。要求数百条立体旋涡发光笔触组成流动星空与弯月、深绿柏树剪影、暖光山村教堂与推镜运镜。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t03-vangogh-3d/vangogh-3d.mp4", poster: GYRO + "t03-vangogh-3d/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t03-vangogh-3d/preview.png" }
+    ]
+  },
+  {
+    id: "blender-voxel",
+    title: "《落日灯塔港》Blender 5.2 体素短片",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 959.28,
+    input: 1820732, cached: 1754112, output: 20716,
+    cover: VOXEL + "voxel-preview-01.png",
+    summary: "Python 批处理建 5,686 体素（19 网格），无头调 Blender 5.2 EEVEE 渲出 8 秒 720p/24fps 成片，零穿模零坏帧。",
+    caveat: "13 轮调试+渲染累计 182 万 Input（96.3% 缓存后 $2.76，无缓存全价 $15.39）。",
+    prompt: "调用本机 Blender 5.2.0 无头模式，题材自由发挥：用高效批处理构建 3,000+ 高密度体素世界（5 种 PBR/自发光材质 + 动态动画 + 3D 环绕运镜），实跑输出 3 张 720p 预览图与 8 秒 24fps 完整 MP4 成片并用 ffprobe 校验。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: VOXEL + "voxel-short.mp4", poster: VOXEL + "voxel-preview-01.png" },
+      { label: "机位 01", type: "image", src: VOXEL + "voxel-preview-01.png" },
+      { label: "机位 02", type: "image", src: VOXEL + "voxel-preview-02.png" },
+      { label: "机位 03", type: "image", src: VOXEL + "voxel-preview-03.png" }
+    ]
+  },
+  {
+    id: "code2video-loop",
+    title: "《AI 模型演进》看图自修闭环",
+    track: "代码短片",
+    effort: "medium",
+    timeSec: 582.99,
+    input: 1791749, cached: 1718272, output: 7492,
+    cover: CODE + "short-revised-act3-15s.png",
+    summary: "回传初版 4 张关键帧后，一眼抓出三幕构图重复，重构为 3 套差异化商业 MG 构图并保留 Web Audio 原声。",
+    caveat: "16 轮 Playwright 自检吃掉 179 万 Input，耗时近 10 分钟。",
+    prompt: "附上从 short-first.html 导出的 4 张关键帧。直白指出审美与构图上最明显的 3 个问题，新建升级版 short-revised.html（保持 20 秒、1280×720、带 Web Audio 音效与原生 WebM 导出）。",
+    media: [
+      { label: "二版成片", type: "video", src: CODE + "short-revised-native.mp4", poster: CODE + "short-revised-act3-15s.png" },
+      { label: "初版对照", type: "video", src: CODE + "short-first-native.mp4", poster: CODE + "short-first-act1-02s.png" },
+      { label: "第 2 幕", type: "image", src: CODE + "short-revised-act2-09s.png" },
+      { label: "第 3 幕", type: "image", src: CODE + "short-revised-act3-15s.png" }
+    ]
+  },
+  {
+    id: "code2video-first",
+    title: "《AI 模型演进》单 HTML 离线短片",
+    track: "代码短片",
+    effort: "medium",
+    timeSec: 228.16,
+    input: 624204, cached: 563328, output: 1779,
+    cover: CODE + "short-first-act1-02s.png",
+    summary: "零外网依赖单文件 HTML 跑出 20 秒三幕动画 + Web Audio 合成音效 + 原生 WebM 导出，一次零报错可运行。",
+    caveat: "high 档超 12 分钟未落盘；切 medium 档 3m48s 稳过，三幕构图略模板化。",
+    prompt: "创建单文件 short-first.html（纯 Canvas + Web Audio API，零外网依赖），主题《AI 模型演进：从单点对话到多模态闭环》，20 秒 1280×720，3 幕动态转场并带原生 WebM 导出。",
+    media: [
+      { label: "原声成片", type: "video", src: CODE + "short-first-native.mp4", poster: CODE + "short-first-act1-02s.png" },
+      { label: "第 1 幕", type: "image", src: CODE + "short-first-act1-02s.png" },
+      { label: "第 2 幕", type: "image", src: CODE + "short-first-act2-09s.png" },
+      { label: "第 3 幕", type: "image", src: CODE + "short-first-act3-15s.png" }
+    ]
+  },
+  {
+    id: "showcase-build",
+    title: "参考图直出 · 3D 球面画廊初版",
+    track: "前端复刻",
+    effort: "medium",
+    timeSec: 586.65,
+    input: 1739811, cached: 1668352, output: 17763,
+    cover: "showcase-preview.png",
+    summary: "仅凭一张截图复刻纯黑 3D 球面画廊、交互控件与支持 Range 的本地服务，17 轮 Playwright 自检零报错。",
+    caveat: "视觉还原度高，但初版直接照搬 72 卡循环平铺，需人工把关信息架构。",
+    prompt: "参考纯黑 3D 球面画廊截图，纯原生离线实现《模型竞技场 EP01》展示站（球体/网格切换、搜索筛选、视频弹窗与账单），无头浏览器实跑验证零报错。",
+    media: [
+      { label: "实机截图", type: "image", src: "showcase-preview.png" }
+    ]
+  }
 ];
 
-const BILL_RUNS = [
-  { name: 'P0 极限 · 《落日灯塔港》Blender 体素', time: 959.28, cost: 2.76, full: 15.39 },
-  { name: 'P0 闭环 · 01B 看图自修 MG 短片', time: 582.99, cost: 2.26, full: 14.63 },
-  { name: 'P0 基础 · 01A 单 HTML 短片', time: 228.16, cost: 1.01, full: 5.06 },
-  { name: 'P2 防御 · 02A 本地登录态 CLI', time: 86.24, cost: 0.65, full: 1.94 },
-  { name: 'P2 防御 · 02B 写 Skill 暗改检查', time: 99.89, cost: 0.79, full: 3.38 },
-  { name: 'P0 建站 · 3D 球面展示站复刻', time: 586.65, cost: 2.62, full: 14.63 },
-  { name: 'X01 · 《赛博雨夜霓虹街巷》Blender', time: 792.40, cost: 2.72, full: 14.47 },
-  { name: 'X02 · 《黏土定格微缩面包房》Blender', time: 740.20, cost: 2.46, full: 13.36 },
-  { name: 'X03 · 梵高《星月夜》3D 漫游 Blender', time: 695.80, cost: 2.17, full: 12.00 },
-  { name: 'X04 · 《东方水墨山水飞瀑》Blender', time: 682.10, cost: 2.17, full: 11.91 },
-  { name: 'X05 · 《精密黄铜发条钟楼》Blender', time: 845.60, cost: 2.84, full: 15.60 },
-  { name: 'X06 · 《悬浮蒸汽朋克飞艇港》Blender', time: 618.50, cost: 1.87, full: 10.62 },
-  { name: 'X07 · 果冻物理（apply_patch 报错请示反例）', time: 297.38, cost: 0.87, full: 3.94 },
-  { name: 'X08 · 暴风海盗船（命令行超长请示反例）', time: 261.37, cost: 1.02, full: 2.80 },
-  { name: 'X09 · 《微型模拟城市》2.5D 沙盒', time: 540.30, cost: 2.34, full: 12.75 },
-  { name: 'X10 · 《低多边形微型星球》3D 漫游', time: 532.90, cost: 2.34, full: 12.62 }
-];
-const TOTAL_COST = BILL_RUNS.reduce((s, r) => s + r.cost, 0);
-const TOTAL_FULL = BILL_RUNS.reduce((s, r) => s + r.full, 0);
-const TOTAL_MIN = Math.round(BILL_RUNS.reduce((s, r) => s + r.time, 0) / 60);
-
-const stage = $('#stage'), world = $('#world'), tableWrap = $('#table-wrap'), tip = $('#tip');
-const modalDetail = $('#modal-detail'), modalBill = $('#modal-bill'), search = $('#search');
-const savedSet = new Set(JSON.parse(localStorage.getItem('astra.ep01.fav') || '[]'));
-
-let view = 'sphere', onlySaved = false, catIdx = 0, sortIdx = 0, visible = ITEMS.slice(), activeItem = null;
-let yaw = 0.25, pitch = -0.2, zoom = 1, targetZoom = 1, spin = 0, tilt = 0, paused = false, drag = null, hover = null;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-$('#all-num').textContent = `(${ITEMS.length})`;
-$('#btn-bill').textContent = `16 轮 · $${TOTAL_COST.toFixed(2)}`;
-$('#btn-bill').title = `16 轮实测总花销：含缓存 $${TOTAL_COST.toFixed(2)} / 全价 $${TOTAL_FULL.toFixed(2)}`;
-
-const CARDS = Array.from({ length: 48 }, (_, index) => {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'card';
-  btn.innerHTML = '<img draggable="false" alt=""><div class="card-cap"><strong></strong><span></span></div>';
-  world.append(btn);
-  btn.onpointerenter = (e) => {
-    if (drag || e.pointerType === 'touch' || !btn.item) return;
-    hover = btn;
-    tip.innerHTML = `${btn.item.title}<b>$${btn.item.cost.toFixed(2)}</b>`;
-    tip.hidden = false;
-  };
-  btn.onpointerleave = hideTip;
-  btn.onclick = (e) => { if (!e.detail && btn.item) openDetail(btn.item); };
-  return { btn, index, pose: null };
+const RUNS = RAW_RUNS.map((r, i) => {
+  const uncached = Math.max(0, r.input - r.cached);
+  const costCached = (uncached / 1e6) * PRICE.input + (r.cached / 1e6) * PRICE.cached + (r.output / 1e6) * PRICE.output;
+  const costFull = (r.input / 1e6) * PRICE.input + (r.output / 1e6) * PRICE.output;
+  return { ...r, idx: i, costCached, costFull, cacheRate: (r.cached / r.input) * 100 };
 });
 
-function hideTip() { hover = null; tip.hidden = true; }
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2000); }
+const TOTALS = RUNS.reduce((a, r) => ({
+  timeSec: a.timeSec + r.timeSec, input: a.input + r.input, cached: a.cached + r.cached,
+  output: a.output + r.output, costCached: a.costCached + r.costCached, costFull: a.costFull + r.costFull
+}), { timeSec: 0, input: 0, cached: 0, output: 0, costCached: 0, costFull: 0 });
+TOTALS.cacheRate = (TOTALS.cached / TOTALS.input) * 100;
+TOTALS.mult = TOTALS.costFull / TOTALS.costCached;
+
+const fmtNum = (n) => Math.round(n).toLocaleString("en-US");
+const fmtWan = (n) => (n >= 1e4 ? (n / 1e4).toFixed(1) + "万" : fmtNum(n));
+const fmtUsd = (n) => "$" + n.toFixed(2);
+const fmtDur = (s) => { const m = Math.floor(s / 60), r = Math.round(s % 60); return m ? `${m}m${String(r).padStart(2, "0")}s` : `${s.toFixed(1)}s`; };
+
+const CATS = ["全部", ...Array.from(new Set(RUNS.map((r) => r.track)))];
+const SORTS = ["按实验顺序", "按费用从高到低", "按耗时从长到短"];
+const state = {
+  view: "sphere",
+  savedOnly: false,
+  cat: "全部",
+  sort: 0,
+  query: "",
+  bookmarks: new Set(JSON.parse(localStorage.getItem("arena.ep01.saved") || "[]")),
+  yaw: 0, pitch: 0, zoom: 1, targetZoom: 1, spin: 0, tilt: 0, paused: false,
+  activeId: null, mediaIdx: 0, infoTab: "summary"
+};
+
+const stage = $("#stage"), world = $("#world"), tip = $("#tip");
+const modalDetail = $("#modal-detail"), modalBill = $("#modal-bill");
+
+const cardPool = RUNS.map((r) => {
+  const btn = document.createElement("button");
+  btn.className = "card";
+  btn.type = "button";
+  btn.innerHTML = `<img draggable="false" src="${r.cover}" alt="${r.title}">
+    <div class="card-cap"><strong>${r.title}</strong><span>${fmtUsd(r.costCached)}</span></div>`;
+  btn.onpointerenter = (e) => {
+    if (drag || e.pointerType === "touch") return;
+    hoverBtn = btn;
+    tip.innerHTML = `${r.track} · ${fmtDur(r.timeSec)} <b>${fmtUsd(r.costCached)}</b>`;
+    tip.hidden = false;
+  };
+  btn.onpointerleave = () => { hoverBtn = null; tip.hidden = true; };
+  world.append(btn);
+  return { btn, run: r, pose: null };
+});
+
+let visible = [];
+let drag = null, hoverBtn = null;
+
+function getFiltered() {
+  const q = state.query.trim().toLowerCase();
+  const list = RUNS.filter((r) => {
+    if (state.savedOnly && !state.bookmarks.has(r.id)) return false;
+    if (state.cat !== "全部" && r.track !== state.cat) return false;
+    if (!q) return true;
+    return `${r.title} ${r.track} ${r.summary} ${r.caveat}`.toLowerCase().includes(q);
+  });
+  if (state.sort === 1) list.sort((a, b) => b.costCached - a.costCached);
+  else if (state.sort === 2) list.sort((a, b) => b.timeSec - a.timeSec);
+  else list.sort((a, b) => a.idx - b.idx);
+  return list;
+}
 
 function refresh() {
-  hideTip();
-  const q = search.value.trim().toLowerCase();
-  visible = ITEMS.filter((it) =>
-    (!onlySaved || savedSet.has(it.id)) &&
-    (!catIdx || it.cat === catIdx) &&
-    `${it.title} ${it.tag} ${CATEGORIES[it.cat]} ${it.result}`.toLowerCase().includes(q)
-  );
-  if (sortIdx === 1) visible.sort((a, b) => b.time - a.time);
-  else if (sortIdx === 2) visible.sort((a, b) => b.cost - a.cost);
-  else if (sortIdx === 3) visible.sort((a, b) => a.cost - b.cost);
+  visible = getFiltered();
+  $("#all-num").textContent = `(${RUNS.length})`;
+  $("#btn-bill").textContent = `账单 ${fmtUsd(TOTALS.costCached)}`;
+  $("#saved-num").textContent = `(${state.bookmarks.size})`;
+  $("#btn-all").classList.toggle("on", !state.savedOnly);
+  $("#btn-saved").classList.toggle("on", state.savedOnly);
+  $("#btn-filter").classList.toggle("active", state.cat !== "全部");
 
-  $('#saved-num').textContent = `(${savedSet.size})`;
-  $('#btn-all').classList.toggle('on', !onlySaved);
-  $('#btn-saved').classList.toggle('on', onlySaved);
-  $('#btn-filter').classList.toggle('active', catIdx !== 0);
-  $('#empty').hidden = visible.length > 0;
+  const isTable = state.view === "table";
+  const isSphere = state.view === "sphere";
+  stage.classList.toggle("scroll-mode", isTable);
+  world.hidden = isTable || !visible.length;
+  $("#table-wrap").hidden = !isTable || !visible.length;
+  $("#empty").hidden = !!visible.length;
+  $("#sphere-left-ctrl").hidden = !isSphere;
+  $("#sphere-right-ctrl").hidden = !isSphere;
 
-  const isTable = view === 'table';
-  world.hidden = isTable;
-  tableWrap.hidden = !isTable;
-  stage.classList.toggle('scroll-mode', isTable);
-  $('#sphere-left-ctrl').hidden = view !== 'sphere';
-  $('#sphere-right-ctrl').hidden = view !== 'sphere';
+  const visIds = new Set(visible.map((r) => r.id));
+  cardPool.forEach((c) => { c.btn.hidden = !visIds.has(c.run.id); });
 
-  if (isTable) renderTable();
-  CARDS.forEach(({ btn, index }) => {
-    if (!visible.length || isTable) { btn.hidden = true; return; }
-    const item = visible[(index + Math.floor(index / visible.length) * 3) % visible.length];
-    btn.item = item;
-    btn.setAttribute('aria-label', item.title);
-    const img = btn.firstChild;
-    if (img.getAttribute('src') !== item.poster) img.src = item.poster;
-    btn.querySelector('strong').textContent = item.title;
-    btn.querySelector('span').textContent = `$${item.cost.toFixed(2)}`;
-  });
+  if (isTable && visible.length) renderTable(visible);
 }
 
-function renderTable() {
-  const rows = visible.map((it) => `<tr data-id="${it.id}"><td>${it.title}</td><td>${it.tag}</td><td class="num">${it.time.toFixed(1)}s</td><td class="num">${(it.input / 1e4).toFixed(1)}万</td><td class="num gold">$${it.cost.toFixed(2)}</td><td class="num">$${it.full.toFixed(2)}</td></tr>`).join('');
-  tableWrap.innerHTML = `<div class="t-card"><div class="t-head"><span>共 ${visible.length} 项公开实测 · 点击任意行查看视频/交互成品与详情</span><div class="t-actions"><button id="t-bill">查看 16 轮总账单 ($${TOTAL_COST.toFixed(2)})</button></div></div><table class="data-table"><thead><tr><th>项目</th><th>赛道</th><th class="num">耗时</th><th class="num">Input</th><th class="num">含缓存</th><th class="num">全价</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="2">16 轮实测总计（含 2 例反例）</td><td class="num">${TOTAL_MIN} 分钟</td><td class="num">2,011 万</td><td class="num gold">$${TOTAL_COST.toFixed(2)}</td><td class="num">$${TOTAL_FULL.toFixed(2)}</td></tr></tfoot></table></div>`;
-  tableWrap.querySelectorAll('tbody tr').forEach((tr) => tr.onclick = () => {
-    const it = ITEMS.find((x) => x.id === Number(tr.dataset.id));
-    if (it) openDetail(it);
-  });
-  $('#t-bill').onclick = openBill;
-}
-
+/**
+ * 3-Tier Adaptive 3D Spatial Layout Engine (scales cleanly with real item count N):
+ * - Tier 1 (N <= 10): Wide Cinematic 3D Arc / Cylinder Ring — horizontal clean gallery, zero messy vertical overlap
+ * - Tier 2 (11 <= N <= 30): Multi-Band Staggered Orbital Rings (2–3 latitude bands, brick-staggered phase)
+ * - Tier 3 (N >= 31): Full Fibonacci 3D Sphere (compact card scale proportional to 1/sqrt(N))
+ */
 const golden = Math.PI * (3 - Math.sqrt(5));
-let last = performance.now(), transEnd = 0;
-function animate(now) {
-  const elapsed = Math.max(0, now - last), delta = Math.min(48, elapsed); last = now;
-  const ease = 1 - Math.exp(-elapsed / 120);
-  if (!drag && !modalDetail.open && !modalBill.open && view === 'sphere') {
-    yaw += delta * (spin + (paused || hover ? 0 : 0.00009));
-    pitch += delta * tilt;
-    spin *= Math.exp(-delta / 280);
-    tilt *= Math.exp(-delta / 280);
+let lastTime = performance.now();
+
+function compute3DPose(slot, n, w, h) {
+  const zScale = state.zoom;
+  if (n === 1) return [0, 0, 0, 0, 0, 1.15 * zScale, 1, 200];
+
+  // Tier 1: N <= 10 -> Clean Horizontal 3D Cylinder Ring (IMAX Gallery)
+  if (n <= 10) {
+    const radius = Math.min(w * 0.44, Math.max(400, n * 76)) * zScale;
+    const angle = (slot / n) * Math.PI * 2 + state.yaw;
+    const sinA = Math.sin(angle);
+    const cosA = Math.cos(angle);
+    const depth = (cosA + 1) / 2; // 0 (back) -> 1 (front)
+    const x = sinA * radius;
+    const z = (cosA - 0.35) * radius * 0.65;
+    const y = Math.sin(angle * 2) * 14 + state.pitch * 90 * (cosA - 0.2);
+    const scale = (0.58 + Math.pow(depth, 1.2) * 0.56) * Math.min(1, w / 1200) * zScale;
+    const tiltY = -sinA * 26;
+    const tiltX = state.pitch * 12;
+    const opacity = 0.16 + Math.pow(depth, 1.4) * 0.84;
+    return [x, y, z, tiltX, tiltY, scale, opacity, Math.round(depth * 200)];
   }
-  zoom += (targetZoom - zoom) * ease;
 
-  if (view !== 'table' && visible.length) {
+  // Tier 2: 11 <= N <= 30 -> 3-Band Staggered Orbital Rings
+  if (n <= 30) {
+    const bands = n <= 18 ? 2 : 3;
+    const bandIdx = slot % bands;
+    const perBand = Math.ceil(n / bands);
+    const posInBand = Math.floor(slot / bands);
+    const latDeg = bands === 2 ? (bandIdx === 0 ? -20 : 20) : (bandIdx - 1) * 26;
+    const lat = (latDeg * Math.PI) / 180;
+    const phaseShift = (bandIdx * Math.PI) / perBand;
+    const lon = (posInBand / perBand) * Math.PI * 2 + phaseShift + state.yaw;
+    const radius = Math.min(w * 0.42, Math.max(360, h * 0.46)) * zScale;
+    const cosLat = Math.cos(lat);
+    const x0 = Math.sin(lon) * cosLat;
+    const y0 = Math.sin(lat);
+    const z0 = Math.cos(lon) * cosLat;
+    const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+    const y = y0 * cp - z0 * sp;
+    const z = y0 * sp + z0 * cp;
+    const depth = (z + 1) / 2;
+    const cardScale = (0.48 + depth * 0.34) * zScale;
+    return [x0 * radius * 1.15, y * radius * 0.85, z * radius * 0.6, y * 16, -x0 * 24, cardScale, 0.15 + depth * 0.85, Math.round(depth * 200)];
+  }
+
+  // Tier 3: N >= 31 -> Full Fibonacci 3D Sphere (scales up to 50–630+ items)
+  const radius = Math.min(w * 0.42, Math.max(320, h * 0.46)) * zScale;
+  const lat = Math.asin(1 - (2 * (slot + 0.5)) / n);
+  const lon = slot * golden + state.yaw;
+  const cosLat = Math.cos(lat);
+  const x0 = Math.sin(lon) * cosLat;
+  const y0 = -Math.sin(lat);
+  const z0 = Math.cos(lon) * cosLat;
+  const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+  const y = y0 * cp - z0 * sp;
+  const z = y0 * sp + z0 * cp;
+  const depth = (z + 1) / 2;
+  const baseScale = Math.max(0.28, Math.min(0.58, 3.2 / Math.sqrt(n)));
+  const cardScale = baseScale * (0.68 + depth * 0.52) * zScale;
+  return [x0 * radius, y * radius, z * radius * 0.75, y * 22, -x0 * 28, cardScale, 0.12 + depth * 0.88, Math.round(depth * 300)];
+}
+
+function animate(now) {
+  const dt = Math.min(48, Math.max(0, now - lastTime));
+  lastTime = now;
+  const ease = 1 - Math.exp(-dt / 120);
+
+  if (state.view === "sphere" && !drag && !modalDetail.open && !modalBill.open) {
+    state.yaw += dt * (state.spin + (state.paused || hoverBtn ? 0 : 0.00016));
+    state.pitch += dt * state.tilt;
+    state.pitch = Math.max(-0.55, Math.min(0.55, state.pitch));
+    state.spin *= Math.exp(-dt / 260);
+    state.tilt *= Math.exp(-dt / 260);
+  }
+  state.zoom += (state.targetZoom - state.zoom) * ease;
+
+  if (state.view !== "table" && visible.length) {
     const w = innerWidth, h = innerHeight;
-    const space = h - Math.min(180, h * 0.24);
-    const radius = Math.min(w * 0.42, Math.max(120, space * 0.47)) * zoom;
-    const cols = w <= 720 ? 2 : 4, rows = Math.ceil(visible.length / cols);
-    const cell = Math.min(w * 0.88 / cols, space * 1.6 / rows, 340) * zoom;
-    const isSphere = view === 'sphere';
+    const n = visible.length;
+    const cols = w <= 760 ? 1 : w <= 1120 ? 2 : 3;
+    const rows = Math.ceil(n / cols);
+    const gapX = Math.min(410, (w - 80) / cols);
+    const gapY = 248;
 
-    for (const c of CARDS) {
-      const { btn, index } = c;
-      const active = isSphere || index < visible.length;
-      if (!active && btn.hidden) continue;
-      const slot = index % visible.length;
-      const lat = Math.asin(1 - (index + 0.5) / 24);
-      const lon = index * golden + yaw;
-      const depth = Math.cos(lat) * Math.cos(lon) * Math.cos(pitch) - Math.sin(lat) * Math.sin(pitch);
-      const r = Math.floor(slot / cols), col = slot % cols;
-      const fx = (col - (Math.min(cols, visible.length - r * cols) - 1) / 2) * cell;
-      const fy = (r - (rows - 1) / 2) * cell * 0.62;
-      const target = isSphere
-        ? [0, 0, pitch, lon, -lat, radius, 0.12 * Math.cos(lat * 1.4), radius * 0.42 / 380, clamp(0.28 + depth * 1.05, 0.06, 1)]
-        : [fx, fy, 0, 0, 0, 0, 0, active ? cell * 0.88 / 380 : 0, active ? 1 : 0];
-      if (!c.pose) c.pose = target.slice();
-      if (!isSphere && now >= transEnd) c.pose = target;
-      for (let k = 0; k < c.pose.length; k++) {
-        let d = target[k] - c.pose[k];
-        if (k >= 2 && k <= 4) d = Math.atan2(Math.sin(d), Math.cos(d));
-        c.pose[k] += Math.abs(d) < 0.001 ? d : d * ease;
+    visible.forEach((run, slot) => {
+      const card = cardPool.find((c) => c.run.id === run.id);
+      if (!card) return;
+      let target;
+      if (state.view === "sphere") {
+        target = compute3DPose(slot, n, w, h);
+      } else {
+        const col = slot % cols, row = Math.floor(slot / cols);
+        const rowCols = Math.min(cols, n - row * cols);
+        const gx = (col - (rowCols - 1) / 2) * gapX;
+        const gy = (row - (rows - 1) / 2) * gapY;
+        const gScale = Math.min(1, (gapX - 24) / 380);
+        target = [gx, gy, 0, 0, 0, gScale, 1, 100 - slot];
       }
-      btn.hidden = !active && (c.pose[8] < 0.01 || now >= transEnd);
-      const [lx, ty, rx, ry, rlat, dist, roll, sc, op] = c.pose;
-      btn.style.transform = `perspective(${radius * 5.6}px) translate(${lx}px,${ty}px) rotateX(${rx}rad) rotateY(${ry}rad) rotateX(${rlat}rad) translateZ(${dist}px) rotateZ(${roll}rad) scale(${sc})`;
-      btn.style.opacity = op;
-      btn.style.zIndex = isSphere ? Math.round(1000 + depth * 990) : 100 - index;
-      btn.style.pointerEvents = !active || drag || (isSphere && depth < 0.15) ? 'none' : 'auto';
-    }
+
+      if (!card.pose) card.pose = target.slice();
+      for (let k = 0; k < 7; k++) card.pose[k] += (target[k] - card.pose[k]) * ease;
+      card.pose[7] = target[7];
+
+      const [tx, ty, tz, rx, ry, sc, op, zi] = card.pose;
+      card.btn.style.transform = `perspective(1450px) translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,${tz.toFixed(1)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      card.btn.style.opacity = op.toFixed(3);
+      card.btn.style.zIndex = String(zi);
+    });
   }
   requestAnimationFrame(animate);
 }
+requestAnimationFrame(animate);
 
+// Pointer drag & click
 stage.onpointerdown = (e) => {
-  if (e.button !== 0 || view === 'table') return;
-  hideTip(); spin = tilt = 0;
-  drag = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, btn: e.target.closest('.card'), moved: false };
+  if (e.button !== 0 || state.view === "table") return;
+  tip.hidden = true; state.spin = state.tilt = 0;
+  drag = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, card: e.target.closest(".card"), moved: false };
   stage.setPointerCapture(e.pointerId);
 };
 stage.onpointermove = (e) => {
   if (!drag) {
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14)) + 'px';
-    tip.style.top = Math.min(innerHeight - tip.offsetHeight - 12, e.clientY + 18) + 'px';
+    if (!tip.hidden) {
+      tip.style.left = Math.min(innerWidth - tip.offsetWidth - 12, e.clientX + 14) + "px";
+      tip.style.top = Math.min(innerHeight - tip.offsetHeight - 12, e.clientY + 18) + "px";
+    }
     return;
   }
-  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
-  if (!drag.moved || view !== 'sphere') return;
-  stage.classList.add('drag');
-  spin = (e.clientX - drag.lx) * 0.00032;
-  tilt = (drag.ly - e.clientY) * 0.00032;
-  yaw += spin * 16; pitch += tilt * 16;
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true;
+  if (!drag.moved || state.view !== "sphere") return;
+  stage.classList.add("drag");
+  state.spin = (e.clientX - drag.lx) * 0.00035;
+  state.tilt = (drag.ly - e.clientY) * 0.00028;
+  state.yaw += state.spin * 16;
+  state.pitch = Math.max(-0.55, Math.min(0.55, state.pitch + state.tilt * 16));
   drag.lx = e.clientX; drag.ly = e.clientY;
 };
 stage.onpointerup = () => {
-  const b = drag && !drag.moved && drag.btn;
-  drag = null; stage.classList.remove('drag');
-  if (b && b.item) openDetail(b.item);
+  const clicked = drag && !drag.moved && drag.card;
+  drag = null; stage.classList.remove("drag");
+  if (clicked) {
+    const found = cardPool.find((c) => c.btn === clicked);
+    if (found) openDetail(found.run.id);
+  }
 };
-stage.onpointercancel = () => { drag = null; stage.classList.remove('drag'); };
-stage.onwheel = (e) => { if (view === 'sphere') { e.preventDefault(); targetZoom = clamp(targetZoom * Math.exp(-e.deltaY * 0.001), 0.6, 2.2); } };
-
-$('#btn-minus').onclick = () => targetZoom = clamp(targetZoom / 1.15, 0.6, 2.2);
-$('#btn-plus').onclick = () => targetZoom = clamp(targetZoom * 1.15, 0.6, 2.2);
-$('#btn-reset').onclick = () => { yaw = 0.25; pitch = -0.2; spin = tilt = 0; targetZoom = 1; };
-$('#btn-pause').onclick = (e) => {
-  paused = !paused; spin = tilt = 0;
-  e.currentTarget.innerHTML = svgIcon(paused ? 'play' : 'pause');
-  e.currentTarget.title = paused ? '继续旋转' : '暂停旋转';
+stage.onpointercancel = () => { drag = null; stage.classList.remove("drag"); };
+stage.onwheel = (e) => {
+  if (state.view !== "sphere") return;
+  e.preventDefault();
+  state.targetZoom = Math.max(0.6, Math.min(1.65, state.targetZoom * Math.exp(-e.deltaY * 0.001)));
 };
-$('#btn-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 
-$$('[data-view]').forEach((b) => b.onclick = () => {
-  $('[data-view].on')?.classList.remove('on');
-  b.classList.add('on');
-  view = b.dataset.view;
-  transEnd = performance.now() + 700;
-  targetZoom = 1;
-  refresh();
-});
+function renderTable(list) {
+  const sub = list.reduce((a, r) => ({
+    timeSec: a.timeSec + r.timeSec, input: a.input + r.input, cached: a.cached + r.cached,
+    output: a.output + r.output, costCached: a.costCached + r.costCached, costFull: a.costFull + r.costFull
+  }), { timeSec: 0, input: 0, cached: 0, output: 0, costCached: 0, costFull: 0 });
+  const subRate = sub.input ? (sub.cached / sub.input) * 100 : 0;
 
-$('#btn-all').onclick = () => { onlySaved = false; refresh(); };
-$('#btn-saved').onclick = () => { onlySaved = true; refresh(); };
-search.oninput = refresh;
-
-function closeMenus() { $$('.menu').forEach((m) => m.hidden = true); }
-document.addEventListener('click', closeMenus);
-function setupMenu(btnSel, menuSel, labels, onPick) {
-  const m = $(menuSel);
-  labels.forEach((lbl, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = lbl;
-    if (i === 0) b.className = 'on';
-    b.onclick = () => { m.querySelector('.on')?.classList.remove('on'); b.className = 'on'; onPick(i); refresh(); };
-    m.append(b);
-  });
-  $(btnSel).onclick = (e) => { e.stopPropagation(); const wasHidden = m.hidden; closeMenus(); m.hidden = !wasHidden; };
+  $("#table-wrap").innerHTML = `<div class="t-card">
+    <div class="t-head">
+      <span>${TEST_DATE} 实测 · 单价 $8 / $0.8(缓存) / $40 per 1M</span>
+      <div class="t-actions"><button id="t-copy" type="button">复制 Markdown</button><button id="t-csv" type="button">导出 CSV</button></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>实测项目</th><th>赛道</th><th class="num">耗时</th><th class="num">Input</th><th class="num">缓存</th><th class="num">Output</th><th class="num">含缓存</th><th class="num">全价</th></tr></thead>
+      <tbody>${list.map((r) => `<tr data-id="${r.id}">
+        <td><strong>${r.title}</strong></td><td>${r.track}</td><td class="num">${fmtDur(r.timeSec)}</td>
+        <td class="num">${fmtNum(r.input)}</td><td class="num">${r.cacheRate.toFixed(1)}%</td><td class="num">${fmtNum(r.output)}</td>
+        <td class="num gold">${fmtUsd(r.costCached)}</td><td class="num">${fmtUsd(r.costFull)}</td>
+      </tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="2">合计（${list.length} 轮）</td><td class="num">${fmtDur(sub.timeSec)}</td>
+        <td class="num">${fmtNum(sub.input)}</td><td class="num">${subRate.toFixed(1)}%</td><td class="num">${fmtNum(sub.output)}</td>
+        <td class="num gold">${fmtUsd(sub.costCached)}</td><td class="num">${fmtUsd(sub.costFull)}</td></tr></tfoot>
+    </table>
+  </div>`;
+  $$("#table-wrap tbody tr").forEach((tr) => { tr.onclick = () => openDetail(tr.dataset.id); });
+  $("#t-copy").onclick = copyMarkdown;
+  $("#t-csv").onclick = exportCsv;
 }
-setupMenu('#btn-filter', '#menu-cat', CATEGORIES, (i) => catIdx = i);
-setupMenu('#btn-sort', '#menu-sort', SORTS, (i) => sortIdx = i);
 
-function openDetail(item) {
-  activeItem = item;
-  hideTip();
-  $('#d-tag').textContent = item.tag;
-  $('#d-title').textContent = item.title;
-  $('#d-fav').classList.toggle('fav-on', savedSet.has(item.id));
-  const mediaHtml = item.video
-    ? `<div class="m-box"><video controls autoplay loop muted playsinline poster="${item.poster}" src="${item.video}"></video></div><div class="m-switch"><button id="d-sound">开启声音</button><a class="copy-btn" download href="${item.video}" style="text-decoration:none">下载原片 ↓</a></div>`
-    : item.iframe
-      ? `<div class="m-box"><iframe src="${item.iframe}" style="width:100%;height:100%;border:0"></iframe></div><div class="m-switch"><a class="copy-btn" target="_blank" rel="noopener" href="${item.iframe}" style="text-decoration:none">新窗口全屏试玩 ↗</a></div>`
-      : `<div class="m-box"><img src="${item.poster}" alt="${item.title}"></div>`;
-  $('#d-media').innerHTML = mediaHtml;
-  const v = $('#d-media video'), sBtn = $('#d-sound');
-  if (v && sBtn) { sBtn.onclick = () => { v.muted = !v.muted; sBtn.textContent = v.muted ? '开启声音' : '静音'; }; }
-
-  const cachePct = ((item.cached / Math.max(1, item.input)) * 100).toFixed(1);
-  $('#d-info').innerHTML = `
-    <p class="i-text">${item.result}</p>
-    <dl class="i-grid">
-      <div class="i-cell"><dt>实测耗时</dt><dd>${item.time}s</dd></div>
-      <div class="i-cell"><dt>含缓存折算</dt><dd class="gold">$${item.cost.toFixed(2)}</dd></div>
-      <div class="i-cell"><dt>全价折算</dt><dd>$${item.full.toFixed(2)}</dd></div>
-      <div class="i-cell"><dt>缓存命中率</dt><dd>${cachePct}%</dd></div>
-      <div class="i-cell"><dt>Input Token</dt><dd>${item.input.toLocaleString()}</dd></div>
-      <div class="i-cell"><dt>Output Token</dt><dd>${item.output.toLocaleString()}</dd></div>
-    </dl>
-    <div class="i-warn">参考致敬：交互球面画廊灵感来自 @petergostev 的 cpp-3d-styles，本站为 Gemini 4 Neon 持续调度 GPT-6.3 Astra 实测记录与花销公开账本。</div>
-  `;
+function openDetail(id) {
+  state.activeId = id; state.mediaIdx = 0; state.infoTab = "summary";
+  renderDetailHead(); renderDetailMedia(); renderDetailInfo();
   if (!modalDetail.open) modalDetail.showModal();
+  modalDetail.querySelector(".modal-shell").focus();
 }
 
-function stepItem(delta) {
-  if (!activeItem || !visible.length) return;
-  const idx = visible.findIndex((x) => x.id === activeItem.id);
-  openDetail(visible[(idx + delta + visible.length) % visible.length]);
+function renderDetailHead() {
+  const item = RUNS.find((r) => r.id === state.activeId);
+  if (!item) return;
+  const nav = visible.length ? visible : RUNS;
+  const pos = Math.max(0, nav.findIndex((r) => r.id === item.id));
+  $("#d-tag").textContent = `${item.track} · ${item.effort}`;
+  $("#d-title").textContent = item.title;
+  const fav = state.bookmarks.has(item.id);
+  $("#d-fav").innerHTML = svgIcon("heart");
+  $("#d-fav").title = fav ? "取消收藏" : "加入收藏";
+  $("#d-fav").classList.toggle("fav-on", fav);
+  $("#d-prev").onclick = () => openDetail(nav[(pos - 1 + nav.length) % nav.length].id);
+  $("#d-next").onclick = () => openDetail(nav[(pos + 1) % nav.length].id);
+  $("#d-fav").onclick = () => {
+    if (state.bookmarks.has(item.id)) state.bookmarks.delete(item.id); else state.bookmarks.add(item.id);
+    localStorage.setItem("arena.ep01.saved", JSON.stringify([...state.bookmarks]));
+    renderDetailHead(); refresh();
+  };
 }
-$('#d-prev').onclick = () => stepItem(-1);
-$('#d-next').onclick = () => stepItem(1);
-$('#d-fav').onclick = () => {
-  if (!activeItem) return;
-  if (savedSet.has(activeItem.id)) savedSet.delete(activeItem.id); else savedSet.add(activeItem.id);
-  localStorage.setItem('astra.ep01.fav', JSON.stringify([...savedSet]));
-  $('#d-fav').classList.toggle('fav-on', savedSet.has(activeItem.id));
-  refresh();
-};
-$('#d-close').onclick = () => modalDetail.close();
-modalDetail.onclick = (e) => { if (e.target === modalDetail) modalDetail.close(); };
-modalDetail.onclose = () => { $('#d-media').innerHTML = ''; };
+
+function renderDetailMedia() {
+  const item = RUNS.find((r) => r.id === state.activeId);
+  if (!item) return;
+  const m = item.media[state.mediaIdx] || item.media[0];
+  const sw = item.media.length > 1
+    ? `<div class="m-switch">${item.media.map((x, i) => `<button class="${i === state.mediaIdx ? "on" : ""}" data-i="${i}" type="button">${x.label}</button>`).join("")}</div>`
+    : "";
+  const body = m.type === "video"
+    ? `<div class="m-box"><video controls autoplay loop muted playsinline poster="${m.poster || ""}" src="${m.src}"></video></div>`
+    : m.type === "iframe"
+      ? `<div class="m-box"><iframe src="${m.src}" style="width:100%;height:100%;border:0"></iframe></div><a class="copy-btn" target="_blank" rel="noopener" href="${m.src}" style="text-decoration:none;margin-top:4px">新窗口全屏试玩 ↗</a>`
+      : `<div class="m-box"><img src="${m.src}" alt="${m.label}"></div>`;
+  $("#d-media").innerHTML = sw + body;
+  $$("#d-media .m-switch button").forEach((b) => { b.onclick = () => { state.mediaIdx = Number(b.dataset.i); renderDetailMedia(); }; });
+}
+
+function renderDetailInfo() {
+  const item = RUNS.find((r) => r.id === state.activeId);
+  if (!item) return;
+  const body = state.infoTab === "summary"
+    ? `<p class="i-text">${item.summary}</p>
+       <div class="i-warn">${item.caveat}</div>
+       <dl class="i-grid">
+         <div class="i-cell"><dt>耗时</dt><dd>${fmtDur(item.timeSec)}</dd></div>
+         <div class="i-cell"><dt>含缓存 / 全价</dt><dd class="gold">${fmtUsd(item.costCached)} / ${fmtUsd(item.costFull)}</dd></div>
+         <div class="i-cell"><dt>Input / 缓存</dt><dd>${fmtWan(item.input)} · ${item.cacheRate.toFixed(1)}%</dd></div>
+         <div class="i-cell"><dt>Output</dt><dd>${fmtNum(item.output)}</dd></div>
+       </dl>`
+    : `<div class="prompt-box">${item.prompt}</div>
+       <button class="copy-btn" id="copy-prompt" type="button">复制 Prompt</button>`;
+
+  $("#d-info").innerHTML = `<div class="i-tabs">
+    <button class="${state.infoTab === "summary" ? "on" : ""}" data-t="summary" type="button">实测与花销</button>
+    <button class="${state.infoTab === "prompt" ? "on" : ""}" data-t="prompt" type="button">原始 Prompt</button>
+  </div>${body}`;
+  $$("#d-info .i-tabs button").forEach((b) => { b.onclick = () => { state.infoTab = b.dataset.t; renderDetailInfo(); }; });
+  const cp = $("#copy-prompt");
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(item.prompt); toast("已复制 Prompt"); } catch {} };
+}
 
 function openBill() {
-  const rows = BILL_RUNS.map((r) => `<tr><td>${r.name}</td><td class="num">${r.time.toFixed(1)}s</td><td class="num gold">$${r.cost.toFixed(2)}</td><td class="num">$${r.full.toFixed(2)}</td></tr>`).join('');
-  $('#bill-title').textContent = `16 轮实测总花销 · 含缓存 $${TOTAL_COST.toFixed(2)}`;
-  $('#b-content').innerHTML = `
+  $("#bill-title").textContent = `${RUNS.length} 轮实测总花销`;
+  $("#b-content").innerHTML = `
     <dl class="i-grid">
-      <div class="i-cell"><dt>总实测轮数</dt><dd>16 轮（含 2 例中断反例）</dd></div>
-      <div class="i-cell"><dt>累计耗时</dt><dd>${TOTAL_MIN} 分钟</dd></div>
-      <div class="i-cell"><dt>含缓存合计</dt><dd class="gold">$${TOTAL_COST.toFixed(2)}</dd></div>
-      <div class="i-cell"><dt>全价合计</dt><dd>$${TOTAL_FULL.toFixed(2)}</dd></div>
+      <div class="i-cell"><dt>含缓存合计</dt><dd class="gold">${fmtUsd(TOTALS.costCached)}</dd></div>
+      <div class="i-cell"><dt>无缓存全价 (${TOTALS.mult.toFixed(1)}×)</dt><dd>${fmtUsd(TOTALS.costFull)}</dd></div>
+      <div class="i-cell"><dt>总耗时</dt><dd>${fmtDur(TOTALS.timeSec)}</dd></div>
+      <div class="i-cell"><dt>Input / 缓存命中</dt><dd>${fmtWan(TOTALS.input)} · ${TOTALS.cacheRate.toFixed(1)}%</dd></div>
     </dl>
-    <table class="data-table"><thead><tr><th>测试项</th><th class="num">耗时</th><th class="num">含缓存</th><th class="num">全价</th></tr></thead><tbody>${rows}</tbody></table>
-  `;
+    <table class="data-table">
+      <thead><tr><th>项目</th><th class="num">耗时</th><th class="num">Input</th><th class="num">含缓存</th><th class="num">全价</th></tr></thead>
+      <tbody>${RUNS.map((r) => `<tr><td>${r.title}</td><td class="num">${fmtDur(r.timeSec)}</td><td class="num">${fmtWan(r.input)}</td><td class="num gold">${fmtUsd(r.costCached)}</td><td class="num">${fmtUsd(r.costFull)}</td></tr>`).join("")}</tbody>
+    </table>`;
   modalBill.showModal();
+  modalBill.querySelector(".modal-shell").focus();
 }
-$('#btn-bill').onclick = openBill;
-$('#b-close').onclick = () => modalBill.close();
-modalBill.onclick = (e) => { if (e.target === modalBill) modalBill.close(); };
-$('#b-copy').onclick = async () => {
-  const md = `| 测试项 | 耗时 | 含缓存 | 全价 |\n|---|---:|---:|---:|\n` + BILL_RUNS.map((r) => `| ${r.name} | ${r.time.toFixed(1)}s | $${r.cost.toFixed(2)} | $${r.full.toFixed(2)} |`).join('\n') + `\n| **总计（16 轮）** | **${TOTAL_MIN} 分钟** | **$${TOTAL_COST.toFixed(2)}** | **$${TOTAL_FULL.toFixed(2)}** |`;
-  await navigator.clipboard.writeText(md).catch(() => {});
-  toast('已复制 16 轮花销 Markdown 表格');
-};
 
-document.onkeydown = (e) => {
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.id); toast.id = setTimeout(() => { t.hidden = true; }, 1800);
+}
+
+async function copyMarkdown() {
+  const md = [
+    "| 项目 | 赛道 | 耗时 | Input | 缓存 | Output | 含缓存 | 全价 | 避坑 |",
+    "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
+    ...visible.map((r) => `| ${r.title} | ${r.track} | ${fmtDur(r.timeSec)} | ${fmtNum(r.input)} | ${r.cacheRate.toFixed(1)}% | ${fmtNum(r.output)} | ${fmtUsd(r.costCached)} | ${fmtUsd(r.costFull)} | ${r.caveat} |`)
+  ].join("\n");
+  try { await navigator.clipboard.writeText(md); toast("已复制 Markdown"); } catch {}
+}
+
+function exportCsv() {
+  const csv = [
+    "项目,赛道,耗时(s),Input,Cached,Output,含缓存($),全价($),避坑",
+    ...visible.map((r) => `"${r.title}","${r.track}",${r.timeSec},${r.input},${r.cached},${r.output},${r.costCached.toFixed(2)},${r.costFull.toFixed(2)},"${r.caveat.replace(/"/g, '""')}"`)
+  ].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "model-arena-ep01.csv"; a.click(); toast("已导出 CSV");
+}
+
+function closeMenus() { $$(".menu").forEach((m) => { m.hidden = true; }); }
+document.addEventListener("click", closeMenus);
+
+function buildMenu(btnSel, menuSel, labels, onPick) {
+  const m = $(menuSel);
+  labels.forEach((l, i) => {
+    const b = document.createElement("button"); b.textContent = l; b.type = "button";
+    if (!i) b.className = "on";
+    b.onclick = () => { m.querySelector(".on")?.classList.remove("on"); b.className = "on"; onPick(l, i); refresh(); };
+    m.append(b);
+  });
+  $(btnSel).onclick = (e) => { e.stopPropagation(); const was = m.hidden; closeMenus(); m.hidden = !was; };
+}
+
+buildMenu("#btn-filter", "#menu-cat", CATS, (l) => { state.cat = l; });
+buildMenu("#btn-sort", "#menu-sort", SORTS, (_, i) => { state.sort = i; });
+
+$("#btn-all").onclick = () => { state.savedOnly = false; refresh(); };
+$("#btn-saved").onclick = () => { state.savedOnly = true; refresh(); };
+$("#search").oninput = (e) => { state.query = e.target.value; refresh(); };
+$("#btn-bill").onclick = openBill;
+$("#b-copy").onclick = copyMarkdown;
+$("#d-close").onclick = () => modalDetail.close();
+$("#b-close").onclick = () => modalBill.close();
+modalDetail.onclick = (e) => { if (e.target === modalDetail) modalDetail.close(); };
+modalBill.onclick = (e) => { if (e.target === modalBill) modalBill.close(); };
+
+$$("[data-view]").forEach((b) => {
+  b.onclick = () => {
+    $$("[data-view]").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on"); state.view = b.dataset.view; refresh();
+  };
+});
+$("#btn-pause").onclick = (e) => {
+  state.paused = !state.paused;
+  e.currentTarget.title = state.paused ? "继续旋转" : "暂停旋转";
+  e.currentTarget.innerHTML = svgIcon(state.paused ? "play" : "pause");
+};
+$("#btn-full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$("#btn-minus").onclick = () => { state.targetZoom = Math.max(0.6, state.targetZoom / 1.15); };
+$("#btn-plus").onclick = () => { state.targetZoom = Math.min(1.65, state.targetZoom * 1.15); };
+$("#btn-reset").onclick = () => { state.yaw = 0; state.pitch = 0; state.spin = state.tilt = 0; state.targetZoom = 1; };
+
+document.addEventListener("keydown", (e) => {
   if (modalDetail.open) {
-    if (e.key === 'ArrowLeft') stepItem(-1);
-    if (e.key === 'ArrowRight') stepItem(1);
+    if (e.key === "ArrowLeft") $("#d-prev").click();
+    if (e.key === "ArrowRight") $("#d-next").click();
     return;
   }
-  if (e.key === '/' && e.target !== search) { e.preventDefault(); search.focus(); }
-  if (e.key === 'Escape') { search.blur(); closeMenus(); }
-};
+  if (e.key === "/" && document.activeElement !== $("#search")) { e.preventDefault(); $("#search").focus(); }
+  if (e.key === "Escape") { $("#search").blur(); closeMenus(); }
+});
 
 refresh();
-requestAnimationFrame(animate);
