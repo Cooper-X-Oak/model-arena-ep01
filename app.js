@@ -28,6 +28,138 @@ const VOXEL = "./assets/p0-blender-voxel/";
 const CODE = "./assets/p0-code2video/";
 const GYRO = "./assets/gyro/";
 
+const urlLang = new URLSearchParams(location.search).get("lang");
+let lang = (urlLang === "en" || urlLang === "zh")
+  ? urlLang
+  : (localStorage.getItem("arena.ep01.lang") || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en"));
+
+const UI = {
+  zh: {
+    brand: "模型竞技场 · GPT-6.3 Astra",
+    docTitle: "模型竞技场 · GPT-6.3 Astra",
+    all: "全部", saved: "收藏", search: "搜索", empty: "暂无匹配项",
+    billBtn: (u) => `账单 ${u}`, langBtn: "EN",
+    tracks: { "全部": "全部", "3D 渲染": "3D 渲染", "可玩 3D 交互": "可玩 3D 交互", "代码短片": "代码短片", "前端复刻": "前端复刻" },
+    sorts: ["按实验顺序", "按费用从高到低", "按耗时从长到短"],
+    tableMeta: `${TEST_DATE} 实测 · 单价 $8 / $0.8(缓存) / $40 per 1M`,
+    copyMd: "复制 Markdown", exportCsv: "导出 CSV",
+    th: ["实测项目", "赛道", "耗时", "Input", "缓存", "Output", "含缓存", "全价"],
+    totalRow: (n) => `合计（${n} 轮）`,
+    tabSummary: "实测与花销", tabPrompt: "原始 Prompt", copyPrompt: "复制 Prompt",
+    openFull: "新窗口全屏试玩 ↗",
+    kDur: "耗时", kCost: "含缓存 / 全价", kIn: "Input / 缓存", kOut: "Output",
+    billTitle: (n) => `${n} 轮实测总花销`,
+    bCached: "含缓存合计", bFull: (m) => `无缓存全价 (${m}×)`, bDur: "总耗时", bIn: "Input / 缓存命中",
+    bTh: ["项目", "耗时", "Input", "含缓存", "全价"],
+    toastPrompt: "已复制 Prompt", toastMd: "已复制 Markdown", toastCsv: "已导出 CSV",
+    favAdd: "加入收藏", favRemove: "取消收藏", pause: "暂停旋转", play: "继续旋转",
+    wan: (n) => (n >= 1e4 ? (n / 1e4).toFixed(1) + "万" : Math.round(n).toLocaleString("en-US"))
+  },
+  en: {
+    brand: "Model Arena · GPT-6.3 Astra",
+    docTitle: "Model Arena · GPT-6.3 Astra",
+    all: "All", saved: "Saved", search: "Search", empty: "No matching runs",
+    billBtn: (u) => `Cost ${u}`, langBtn: "中",
+    tracks: { "全部": "All", "3D 渲染": "3D Render", "可玩 3D 交互": "Playable 3D", "代码短片": "Code2Video", "前端复刻": "Web Clone" },
+    sorts: ["Default Order", "Cost: High → Low", "Duration: Long → Short"],
+    tableMeta: `${TEST_DATE} Benchmark · Pricing $8 / $0.8 (cached) / $40 per 1M`,
+    copyMd: "Copy Markdown", exportCsv: "Export CSV",
+    th: ["Run", "Track", "Time", "Input", "Cache", "Output", "Cached", "Full"],
+    totalRow: (n) => `Total (${n} runs)`,
+    tabSummary: "Metrics & Cost", tabPrompt: "Raw Prompt", copyPrompt: "Copy Prompt",
+    openFull: "Open Fullscreen ↗",
+    kDur: "Duration", kCost: "Cached / Full", kIn: "Input / Cache", kOut: "Output",
+    billTitle: (n) => `Total Cost (${n} Runs)`,
+    bCached: "Total (Cached)", bFull: (m) => `Total Uncached (${m}×)`, bDur: "Total Time", bIn: "Input / Cache Hit",
+    bTh: ["Run", "Time", "Input", "Cached", "Full"],
+    toastPrompt: "Prompt copied", toastMd: "Markdown copied", toastCsv: "CSV exported",
+    favAdd: "Bookmark", favRemove: "Remove bookmark", pause: "Pause spin", play: "Resume spin",
+    wan: (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(0) + "K" : String(Math.round(n)))
+  }
+};
+
+const EN_RUNS = {
+  "t06-steampunk-airship": {
+    title: "Steampunk Airship Port (Blender 5.2)",
+    summary: "30,822 procedural voxels forming a floating island, brass docking tower, departing airship & golden sunset clouds. Rendered 8s 720p/24fps with zero bad frames.",
+    caveat: "10 agent steps used 1.10M input tokens (94.6% cached: $1.87 vs $9.33 uncached).",
+    media: ["Film (8s)", "HD Cover"]
+  },
+  "t09-mini-simcity": {
+    title: "Mini SimCity (Playable 2.5D Sandbox)",
+    summary: "Zero-dependency single HTML isometric city builder with zoning, auto traffic, day/night lights & live civic feed. Passed offline Playwright checks with zero errors.",
+    caveat: "14 self-check turns used 1.33M input tokens (95.5% cached: $2.34 vs $11.50 uncached).",
+    media: ["Play Live", "HD Cover"]
+  },
+  "t10-lowpoly-planet": {
+    title: "Low-Poly Tiny Planet Explorer",
+    summary: "Zero-dependency single HTML 3D planet walker with WASD/mouse spherical movement, day/night toggle, orbiting satellite & procedural terrain regeneration.",
+    caveat: "15 self-check turns used 1.26M input tokens (95.2% cached: $2.34 vs $10.98 uncached).",
+    media: ["Play Live", "HD Cover"]
+  },
+  "t04-ink-waterfall": {
+    title: "Chinese Ink Wash Waterfall (Blender 5.2)",
+    summary: "Stylized cel-shaded ink mountains on rice-paper texture, crimson sun & pavilion, animated waterfall mist and drifting lone boat. 8s 192-frame render.",
+    caveat: "13 turns used 1.40M input tokens (95.6% cached: $2.17 vs $11.82 uncached).",
+    media: ["Film (8s)", "HD Cover"]
+  },
+  "t05-clockwork-tower": {
+    title: "Brass Clockwork Tower (Blender 5.2)",
+    summary: "12 brass & steel gears meshing at true gear ratios (passed 2,304 phase checks), illuminated Roman dial, pendulum & rim-lit steel frame. Zero clipping.",
+    caveat: "Heavy metallic PBR took 48m03s total; 1.89M input tokens ($2.84 cached / $15.59 full).",
+    media: ["Film (8s)", "HD Cover"]
+  },
+  "t01-cyber-rain": {
+    title: "Cyberpunk Rainy Neon Street (Blender 5.2)",
+    summary: "Procedural Chinese neon signs, wet asphalt reflections, rain streaks & hovering cars rendered headlessly via Blender 5.2 EEVEE. 8s 720p/24fps, zero defects.",
+    caveat: "16 iterations used 2.02M input tokens (96.9% cached: $2.72 vs $16.81 uncached).",
+    media: ["Film (8s)", "HD Cover"]
+  },
+  "t02-clay-bakery": {
+    title: "Claymation Mini Bakery (Blender 5.2)",
+    summary: "Hand-crafted clay rounded roofs, spinning windmill sign, warm brick oven & bunny holding bread with tilt-shift orbit camera. Passed on first render.",
+    caveat: "Took 22m23s across 14 turns ($2.46 cached / $14.76 uncached).",
+    media: ["Film (8s)", "HD Cover"]
+  },
+  "t03-vangogh-3d": {
+    title: "Van Gogh Starry Night 3D Flythrough",
+    summary: "Hundreds of glowing 3D impasto brushstrokes forming swirling stars, crescent moon, cypress silhouettes & village church with cinematic push-in camera.",
+    caveat: "15 iterations used 1.45M input tokens (95.8% cached: $2.17 vs $12.16 uncached).",
+    media: ["Film (8s)", "HD Cover"]
+  },
+  "blender-voxel": {
+    title: "Sunset Lighthouse Harbor (Blender Voxel)",
+    summary: "5,686 batched voxels (19 meshes) with lighthouse, cottages, pier, sailing boat, seagulls & ocean reflections. Headless Blender 5.2 EEVEE 8s film, zero defects.",
+    caveat: "13 turns used 1.82M input tokens (96.3% cached: $2.76 vs $15.39 uncached).",
+    media: ["Film (8s)", "Angle 01", "Angle 02", "Angle 03"]
+  },
+  "code2video-loop": {
+    title: "AI Evolution · Visual Self-Critique Loop",
+    summary: "Fed back 4 keyframes from v1; Astra spotted repetitive layouts immediately and rebuilt 3 distinct motion-graphics acts with Web Audio soundtrack.",
+    caveat: "16 Playwright verification loops consumed 1.79M input tokens (~10 min).",
+    media: ["Revised Film", "Original v1", "Act 2", "Act 3"]
+  },
+  "code2video-first": {
+    title: "AI Evolution · Offline Single-HTML Film",
+    summary: "Zero-dependency 20s 3-act Canvas animation with Web Audio synth soundtrack and native WebM export. Ran cleanly on first try with zero console errors.",
+    caveat: "Stalled >12m on high effort; switching to medium finished cleanly in 3m48s.",
+    media: ["Film (20s)", "Act 1", "Act 2", "Act 3"]
+  },
+  "showcase-build": {
+    title: "Screenshot-to-Site · 3D Sphere Gallery v1",
+    summary: "Rebuilt the dark 3D sphere gallery & Range-enabled local server from a single reference screenshot; passed 17 headless Playwright checks with zero errors.",
+    caveat: "High visual fidelity, later upgraded to 3-tier adaptive non-repeating layout.",
+    media: ["Screenshot"]
+  }
+};
+
+const t = () => UI[lang];
+const rTitle = (r) => (lang === "en" && EN_RUNS[r.id]?.title) || r.title;
+const rTrack = (r) => t().tracks[r.track] || r.track;
+const rSummary = (r) => (lang === "en" && EN_RUNS[r.id]?.summary) || r.summary;
+const rCaveat = (r) => (lang === "en" && EN_RUNS[r.id]?.caveat) || r.caveat;
+const rMediaLabel = (r, i, fallback) => (lang === "en" && EN_RUNS[r.id]?.media?.[i]) || fallback;
+
 // Pure visual 3D / Code2Video showcase runs (zero repeated cards, zero non-visual text clutter)
 const RAW_RUNS = [
   {
@@ -244,7 +376,7 @@ TOTALS.cacheRate = (TOTALS.cached / TOTALS.input) * 100;
 TOTALS.mult = TOTALS.costFull / TOTALS.costCached;
 
 const fmtNum = (n) => Math.round(n).toLocaleString("en-US");
-const fmtWan = (n) => (n >= 1e4 ? (n / 1e4).toFixed(1) + "万" : fmtNum(n));
+const fmtWan = (n) => t().wan(n);
 const fmtUsd = (n) => "$" + n.toFixed(2);
 const fmtDur = (s) => { const m = Math.floor(s / 60), r = Math.round(s % 60); return m ? `${m}m${String(r).padStart(2, "0")}s` : `${s.toFixed(1)}s`; };
 
@@ -268,12 +400,12 @@ const cardPool = RUNS.map((r) => {
   const btn = document.createElement("button");
   btn.className = "card";
   btn.type = "button";
-  btn.innerHTML = `<img draggable="false" src="${r.cover}" alt="${r.title}">
-    <div class="card-cap"><strong>${r.title}</strong><span>${fmtUsd(r.costCached)}</span></div>`;
+  btn.innerHTML = `<img draggable="false" src="${r.cover}" alt="${rTitle(r)}">
+    <div class="card-cap"><strong>${rTitle(r)}</strong><span>${fmtUsd(r.costCached)}</span></div>`;
   btn.onpointerenter = (e) => {
     if (drag || e.pointerType === "touch") return;
     hoverBtn = btn;
-    tip.innerHTML = `${r.track} · ${fmtDur(r.timeSec)} <b>${fmtUsd(r.costCached)}</b>`;
+    tip.innerHTML = `${rTrack(r)} · ${fmtDur(r.timeSec)} <b>${fmtUsd(r.costCached)}</b>`;
     tip.hidden = false;
   };
   btn.onpointerleave = () => { hoverBtn = null; tip.hidden = true; };
@@ -290,7 +422,7 @@ function getFiltered() {
     if (state.savedOnly && !state.bookmarks.has(r.id)) return false;
     if (state.cat !== "全部" && r.track !== state.cat) return false;
     if (!q) return true;
-    return `${r.title} ${r.track} ${r.summary} ${r.caveat}`.toLowerCase().includes(q);
+    return `${r.title} ${rTitle(r)} ${r.track} ${rTrack(r)} ${r.summary} ${rSummary(r)} ${r.caveat} ${rCaveat(r)}`.toLowerCase().includes(q);
   });
   if (state.sort === 1) list.sort((a, b) => b.costCached - a.costCached);
   else if (state.sort === 2) list.sort((a, b) => b.timeSec - a.timeSec);
@@ -298,10 +430,31 @@ function getFiltered() {
   return list;
 }
 
+function applyStaticLang() {
+  const L = t();
+  document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+  document.title = L.docTitle;
+  $("header h1 span").textContent = L.brand;
+  $("#btn-all").innerHTML = `${L.all} <small id="all-num">(${RUNS.length})</small>`;
+  $("#btn-saved").innerHTML = `${svgIcon("heart")}${L.saved} <small id="saved-num">(${state.bookmarks.size})</small>`;
+  $("#search").placeholder = L.search;
+  $("#empty").textContent = L.empty;
+  $("#btn-lang").textContent = L.langBtn;
+  $("#b-copy").textContent = L.copyMd;
+  cardPool.forEach((c) => {
+    const title = rTitle(c.run);
+    c.btn.querySelector("img").alt = title;
+    c.btn.querySelector(".card-cap strong").textContent = title;
+  });
+  $$("#menu-cat button").forEach((b, i) => { b.textContent = L.tracks[CATS[i]] || CATS[i]; });
+  $$("#menu-sort button").forEach((b, i) => { b.textContent = L.sorts[i] || SORTS[i]; });
+}
+
 function refresh() {
+  const L = t();
   visible = getFiltered();
   $("#all-num").textContent = `(${RUNS.length})`;
-  $("#btn-bill").textContent = `账单 ${fmtUsd(TOTALS.costCached)}`;
+  $("#btn-bill").textContent = L.billBtn(fmtUsd(TOTALS.costCached));
   $("#saved-num").textContent = `(${state.bookmarks.size})`;
   $("#btn-all").classList.toggle("on", !state.savedOnly);
   $("#btn-saved").classList.toggle("on", state.savedOnly);
@@ -489,19 +642,20 @@ function renderTable(list) {
   }), { timeSec: 0, input: 0, cached: 0, output: 0, costCached: 0, costFull: 0 });
   const subRate = sub.input ? (sub.cached / sub.input) * 100 : 0;
 
+  const L = t();
   $("#table-wrap").innerHTML = `<div class="t-card">
     <div class="t-head">
-      <span>${TEST_DATE} 实测 · 单价 $8 / $0.8(缓存) / $40 per 1M</span>
-      <div class="t-actions"><button id="t-copy" type="button">复制 Markdown</button><button id="t-csv" type="button">导出 CSV</button></div>
+      <span>${L.tableMeta}</span>
+      <div class="t-actions"><button id="t-copy" type="button">${L.copyMd}</button><button id="t-csv" type="button">${L.exportCsv}</button></div>
     </div>
     <table class="data-table">
-      <thead><tr><th>实测项目</th><th>赛道</th><th class="num">耗时</th><th class="num">Input</th><th class="num">缓存</th><th class="num">Output</th><th class="num">含缓存</th><th class="num">全价</th></tr></thead>
+      <thead><tr><th>${L.th[0]}</th><th>${L.th[1]}</th><th class="num">${L.th[2]}</th><th class="num">${L.th[3]}</th><th class="num">${L.th[4]}</th><th class="num">${L.th[5]}</th><th class="num">${L.th[6]}</th><th class="num">${L.th[7]}</th></tr></thead>
       <tbody>${list.map((r) => `<tr data-id="${r.id}">
-        <td><strong>${r.title}</strong></td><td>${r.track}</td><td class="num">${fmtDur(r.timeSec)}</td>
+        <td><strong>${rTitle(r)}</strong></td><td>${rTrack(r)}</td><td class="num">${fmtDur(r.timeSec)}</td>
         <td class="num">${fmtNum(r.input)}</td><td class="num">${r.cacheRate.toFixed(1)}%</td><td class="num">${fmtNum(r.output)}</td>
         <td class="num gold">${fmtUsd(r.costCached)}</td><td class="num">${fmtUsd(r.costFull)}</td>
       </tr>`).join("")}</tbody>
-      <tfoot><tr><td colspan="2">合计（${list.length} 轮）</td><td class="num">${fmtDur(sub.timeSec)}</td>
+      <tfoot><tr><td colspan="2">${L.totalRow(list.length)}</td><td class="num">${fmtDur(sub.timeSec)}</td>
         <td class="num">${fmtNum(sub.input)}</td><td class="num">${subRate.toFixed(1)}%</td><td class="num">${fmtNum(sub.output)}</td>
         <td class="num gold">${fmtUsd(sub.costCached)}</td><td class="num">${fmtUsd(sub.costFull)}</td></tr></tfoot>
     </table>
@@ -523,18 +677,19 @@ function renderDetailHead() {
   if (!item) return;
   const nav = visible.length ? visible : RUNS;
   const pos = Math.max(0, nav.findIndex((r) => r.id === item.id));
-  $("#d-tag").textContent = `${item.track} · ${item.effort}`;
-  $("#d-title").textContent = item.title;
+  $("#d-tag").textContent = `${rTrack(item)} · ${item.effort}`;
+  $("#d-title").textContent = rTitle(item);
   const fav = state.bookmarks.has(item.id);
   $("#d-fav").innerHTML = svgIcon("heart");
-  $("#d-fav").title = fav ? "取消收藏" : "加入收藏";
+  $("#d-fav").title = fav ? t().favRemove : t().favAdd;
   $("#d-fav").classList.toggle("fav-on", fav);
   $("#d-prev").onclick = () => openDetail(nav[(pos - 1 + nav.length) % nav.length].id);
   $("#d-next").onclick = () => openDetail(nav[(pos + 1) % nav.length].id);
   $("#d-fav").onclick = () => {
     if (state.bookmarks.has(item.id)) state.bookmarks.delete(item.id); else state.bookmarks.add(item.id);
     localStorage.setItem("arena.ep01.saved", JSON.stringify([...state.bookmarks]));
-    renderDetailHead(); refresh();
+    renderDetailHead(); applyStaticLang();
+refresh();
   };
 }
 
@@ -543,13 +698,13 @@ function renderDetailMedia() {
   if (!item) return;
   const m = item.media[state.mediaIdx] || item.media[0];
   const sw = item.media.length > 1
-    ? `<div class="m-switch">${item.media.map((x, i) => `<button class="${i === state.mediaIdx ? "on" : ""}" data-i="${i}" type="button">${x.label}</button>`).join("")}</div>`
+    ? `<div class="m-switch">${item.media.map((x, i) => `<button class="${i === state.mediaIdx ? "on" : ""}" data-i="${i}" type="button">${rMediaLabel(item, i, x.label)}</button>`).join("")}</div>`
     : "";
   const body = m.type === "video"
     ? `<div class="m-box"><video controls autoplay loop muted playsinline poster="${m.poster || ""}" src="${m.src}"></video></div>`
     : m.type === "iframe"
-      ? `<div class="m-box"><iframe src="${m.src}" style="width:100%;height:100%;border:0"></iframe></div><a class="copy-btn" target="_blank" rel="noopener" href="${m.src}" style="text-decoration:none;margin-top:4px">新窗口全屏试玩 ↗</a>`
-      : `<div class="m-box"><img src="${m.src}" alt="${m.label}"></div>`;
+      ? `<div class="m-box"><iframe src="${m.src}" style="width:100%;height:100%;border:0"></iframe></div><a class="copy-btn" target="_blank" rel="noopener" href="${m.src}" style="text-decoration:none;margin-top:4px">${t().openFull}</a>`
+      : `<div class="m-box"><img src="${m.src}" alt="${rMediaLabel(item, state.mediaIdx, m.label)}"></div>`;
   $("#d-media").innerHTML = sw + body;
   $$("#d-media .m-switch button").forEach((b) => { b.onclick = () => { state.mediaIdx = Number(b.dataset.i); renderDetailMedia(); }; });
 }
@@ -557,39 +712,41 @@ function renderDetailMedia() {
 function renderDetailInfo() {
   const item = RUNS.find((r) => r.id === state.activeId);
   if (!item) return;
+  const L = t();
   const body = state.infoTab === "summary"
-    ? `<p class="i-text">${item.summary}</p>
-       <div class="i-warn">${item.caveat}</div>
+    ? `<p class="i-text">${rSummary(item)}</p>
+       <div class="i-warn">${rCaveat(item)}</div>
        <dl class="i-grid">
-         <div class="i-cell"><dt>耗时</dt><dd>${fmtDur(item.timeSec)}</dd></div>
-         <div class="i-cell"><dt>含缓存 / 全价</dt><dd class="gold">${fmtUsd(item.costCached)} / ${fmtUsd(item.costFull)}</dd></div>
-         <div class="i-cell"><dt>Input / 缓存</dt><dd>${fmtWan(item.input)} · ${item.cacheRate.toFixed(1)}%</dd></div>
-         <div class="i-cell"><dt>Output</dt><dd>${fmtNum(item.output)}</dd></div>
+         <div class="i-cell"><dt>${L.kDur}</dt><dd>${fmtDur(item.timeSec)}</dd></div>
+         <div class="i-cell"><dt>${L.kCost}</dt><dd class="gold">${fmtUsd(item.costCached)} / ${fmtUsd(item.costFull)}</dd></div>
+         <div class="i-cell"><dt>${L.kIn}</dt><dd>${fmtWan(item.input)} · ${item.cacheRate.toFixed(1)}%</dd></div>
+         <div class="i-cell"><dt>${L.kOut}</dt><dd>${fmtNum(item.output)}</dd></div>
        </dl>`
     : `<div class="prompt-box">${item.prompt}</div>
-       <button class="copy-btn" id="copy-prompt" type="button">复制 Prompt</button>`;
+       <button class="copy-btn" id="copy-prompt" type="button">${L.copyPrompt}</button>`;
 
   $("#d-info").innerHTML = `<div class="i-tabs">
-    <button class="${state.infoTab === "summary" ? "on" : ""}" data-t="summary" type="button">实测与花销</button>
-    <button class="${state.infoTab === "prompt" ? "on" : ""}" data-t="prompt" type="button">原始 Prompt</button>
+    <button class="${state.infoTab === "summary" ? "on" : ""}" data-t="summary" type="button">${L.tabSummary}</button>
+    <button class="${state.infoTab === "prompt" ? "on" : ""}" data-t="prompt" type="button">${L.tabPrompt}</button>
   </div>${body}`;
   $$("#d-info .i-tabs button").forEach((b) => { b.onclick = () => { state.infoTab = b.dataset.t; renderDetailInfo(); }; });
   const cp = $("#copy-prompt");
-  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(item.prompt); toast("已复制 Prompt"); } catch {} };
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(item.prompt); toast(L.toastPrompt); } catch {} };
 }
 
 function openBill() {
-  $("#bill-title").textContent = `${RUNS.length} 轮实测总花销`;
+  const L = t();
+  $("#bill-title").textContent = L.billTitle(RUNS.length);
   $("#b-content").innerHTML = `
     <dl class="i-grid">
-      <div class="i-cell"><dt>含缓存合计</dt><dd class="gold">${fmtUsd(TOTALS.costCached)}</dd></div>
-      <div class="i-cell"><dt>无缓存全价 (${TOTALS.mult.toFixed(1)}×)</dt><dd>${fmtUsd(TOTALS.costFull)}</dd></div>
-      <div class="i-cell"><dt>总耗时</dt><dd>${fmtDur(TOTALS.timeSec)}</dd></div>
-      <div class="i-cell"><dt>Input / 缓存命中</dt><dd>${fmtWan(TOTALS.input)} · ${TOTALS.cacheRate.toFixed(1)}%</dd></div>
+      <div class="i-cell"><dt>${L.bCached}</dt><dd class="gold">${fmtUsd(TOTALS.costCached)}</dd></div>
+      <div class="i-cell"><dt>${L.bFull(TOTALS.mult.toFixed(1))}</dt><dd>${fmtUsd(TOTALS.costFull)}</dd></div>
+      <div class="i-cell"><dt>${L.bDur}</dt><dd>${fmtDur(TOTALS.timeSec)}</dd></div>
+      <div class="i-cell"><dt>${L.bIn}</dt><dd>${fmtWan(TOTALS.input)} · ${TOTALS.cacheRate.toFixed(1)}%</dd></div>
     </dl>
     <table class="data-table">
-      <thead><tr><th>项目</th><th class="num">耗时</th><th class="num">Input</th><th class="num">含缓存</th><th class="num">全价</th></tr></thead>
-      <tbody>${RUNS.map((r) => `<tr><td>${r.title}</td><td class="num">${fmtDur(r.timeSec)}</td><td class="num">${fmtWan(r.input)}</td><td class="num gold">${fmtUsd(r.costCached)}</td><td class="num">${fmtUsd(r.costFull)}</td></tr>`).join("")}</tbody>
+      <thead><tr><th>${L.bTh[0]}</th><th class="num">${L.bTh[1]}</th><th class="num">${L.bTh[2]}</th><th class="num">${L.bTh[3]}</th><th class="num">${L.bTh[4]}</th></tr></thead>
+      <tbody>${RUNS.map((r) => `<tr><td>${rTitle(r)}</td><td class="num">${fmtDur(r.timeSec)}</td><td class="num">${fmtWan(r.input)}</td><td class="num gold">${fmtUsd(r.costCached)}</td><td class="num">${fmtUsd(r.costFull)}</td></tr>`).join("")}</tbody>
     </table>`;
   modalBill.showModal();
   modalBill.querySelector(".modal-shell").focus();
@@ -627,7 +784,8 @@ function buildMenu(btnSel, menuSel, labels, onPick) {
   labels.forEach((l, i) => {
     const b = document.createElement("button"); b.textContent = l; b.type = "button";
     if (!i) b.className = "on";
-    b.onclick = () => { m.querySelector(".on")?.classList.remove("on"); b.className = "on"; onPick(l, i); refresh(); };
+    b.onclick = () => { m.querySelector(".on")?.classList.remove("on"); b.className = "on"; onPick(l, i); applyStaticLang();
+refresh(); };
     m.append(b);
   });
   $(btnSel).onclick = (e) => { e.stopPropagation(); const was = m.hidden; closeMenus(); m.hidden = !was; };
@@ -636,10 +794,21 @@ function buildMenu(btnSel, menuSel, labels, onPick) {
 buildMenu("#btn-filter", "#menu-cat", CATS, (l) => { state.cat = l; });
 buildMenu("#btn-sort", "#menu-sort", SORTS, (_, i) => { state.sort = i; });
 
-$("#btn-all").onclick = () => { state.savedOnly = false; refresh(); };
-$("#btn-saved").onclick = () => { state.savedOnly = true; refresh(); };
-$("#search").oninput = (e) => { state.query = e.target.value; refresh(); };
+$("#btn-all").onclick = () => { state.savedOnly = false; applyStaticLang();
+refresh(); };
+$("#btn-saved").onclick = () => { state.savedOnly = true; applyStaticLang();
+refresh(); };
+$("#search").oninput = (e) => { state.query = e.target.value; applyStaticLang();
+refresh(); };
 $("#btn-bill").onclick = openBill;
+$("#btn-lang").onclick = () => {
+  lang = lang === "zh" ? "en" : "zh";
+  localStorage.setItem("arena.ep01.lang", lang);
+  applyStaticLang();
+  refresh();
+  if (modalDetail.open) { renderDetailHead(); renderDetailMedia(); renderDetailInfo(); }
+  if (modalBill.open) openBill();
+};
 $("#b-copy").onclick = copyMarkdown;
 $("#d-close").onclick = () => modalDetail.close();
 $("#b-close").onclick = () => modalBill.close();
@@ -649,7 +818,8 @@ modalBill.onclick = (e) => { if (e.target === modalBill) modalBill.close(); };
 $$("[data-view]").forEach((b) => {
   b.onclick = () => {
     $$("[data-view]").forEach((x) => x.classList.remove("on"));
-    b.classList.add("on"); state.view = b.dataset.view; refresh();
+    b.classList.add("on"); state.view = b.dataset.view; applyStaticLang();
+refresh();
   };
 });
 $("#btn-pause").onclick = (e) => {
@@ -672,4 +842,5 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { $("#search").blur(); closeMenus(); }
 });
 
+applyStaticLang();
 refresh();
