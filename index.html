@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型竞技场 EP01 · GPT-6.3 Astra 实测</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<body>
+<main id="stage" aria-label="实测画廊"><div id="world"></div><div id="empty" hidden>没有匹配的实测</div></main>
+<header>
+  <h1><svg viewBox="0 0 42 36"><path stroke="white" fill="none" stroke-width="2.5" d="M8 9 2 18 8 27M34 9 40 18 34 27"/><path fill="#ffe297" d="M21 3 34 10.5 21 18 8 10.5Z"/><path fill="#ffb540" d="M8 10.5 21 18V33L8 25.5Z"/><path fill="#fa762e" d="M34 10.5 21 18V33L34 25.5Z"/></svg>模型竞技场 · GPT-6.3 Astra</h1>
+  <nav class="glass"><button id="all" class="on">全部实测 <small>(11)</small></button><button id="saved" data-icon="heart">收藏夹 <small>(Bookmarks)</small></button></nav>
+  <div class="tools"><div class="glass"><label><span data-icon="search"></span><input type="search" placeholder="Search" aria-label="搜索实测"><kbd>/</kbd></label><i></i><button id="filters" data-icon="filter">Filters</button></div><button class="glass" id="bill" title="汇总账单" data-icon="more"></button><div class="menu glass" id="categories" hidden></div></div>
+</header>
+<footer>
+  <div class="glass left"><button id="pause" title="暂停自动旋转" data-icon="pause"></button><button id="full" title="全屏" data-icon="full"></button></div>
+  <div class="glass center"><button class="on" data-view="sphere" title="球体 Sphere" data-icon="sphere"></button><button data-view="cluster" title="聚类 Cluster" data-icon="cluster"></button><button data-view="grid" title="网格 Grid" data-icon="grid"></button><i></i><button id="sort" data-icon="sort">Group by <span data-icon="down"></span></button><button id="shuffle" data-icon="shuffle">Shuffle</button><div class="menu glass" id="orders" hidden></div></div>
+  <div class="glass right"><button id="minus" title="缩小" data-icon="minus"></button><button id="reset" title="重置视角" data-icon="reset"></button><button id="plus" title="放大" data-icon="plus"></button></div>
+</footer>
+<div id="tip" hidden></div>
+<dialog><button id="close" data-icon="close" title="关闭"></button><article></article></dialog>
+<script src="app.js"></script>
+</body></html>
