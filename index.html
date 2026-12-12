@@ -8,14 +8,12 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Full-viewport pure black 3D canvas -->
   <main id="stage" aria-label="实测画廊">
     <div id="world"></div>
     <div id="table-wrap" hidden></div>
     <div id="empty" hidden>暂无匹配项</div>
   </main>
 
-  <!-- Minimal floating top bar (same silhouette as original, 100% Chinese, zero clutter) -->
   <header>
     <h1>
       <svg viewBox="0 0 28 28" width="24" height="24" fill="none" aria-hidden="true">
@@ -27,50 +25,48 @@
 
     <nav class="glass">
       <button id="btn-all" class="on" type="button">全部 <small>(6)</small></button>
-      <button id="btn-saved" type="button">收藏 <small id="saved-num">(0)</small></button>
+      <button id="btn-saved" type="button" data-ico="heart">收藏 <small id="saved-num">(0)</small></button>
     </nav>
 
     <div class="tools">
       <div class="glass search-bar">
         <label>
-          <span class="ico" aria-hidden="true">⌕</span>
+          <span class="ico-slot" data-ico="search"></span>
           <input id="search" type="search" placeholder="搜索" aria-label="搜索">
           <kbd>/</kbd>
         </label>
         <i></i>
-        <button id="btn-filter" type="button">筛选</button>
+        <button id="btn-filter" type="button" data-ico="filter" title="按赛道筛选"></button>
       </div>
-      <button id="btn-bill" class="glass bill-pill" type="button"></button>
+      <button id="btn-bill" class="glass bill-pill" type="button" title="6 轮实测总账单"></button>
       <div id="menu-cat" class="menu glass" hidden></div>
     </div>
   </header>
 
-  <!-- Minimal floating bottom dock -->
   <footer>
-    <div class="glass left" id="sphere-left-ctrl">
-      <button id="btn-pause" title="暂停旋转" type="button">⏸</button>
-      <button id="btn-full" title="全屏" type="button">⛶</button>
+    <div class="glass left icon-group" id="sphere-left-ctrl">
+      <button id="btn-pause" title="暂停旋转" type="button" data-ico="pause"></button>
+      <button id="btn-full" title="全屏" type="button" data-ico="full"></button>
     </div>
 
-    <div class="glass center">
-      <button class="on" data-view="sphere" title="3D 球体" type="button">球体</button>
-      <button data-view="grid" title="网格" type="button">网格</button>
-      <button data-view="table" title="数据表" type="button">数据表</button>
+    <div class="glass center icon-group">
+      <button class="on" data-view="sphere" title="3D 球体" type="button" data-ico="sphere"></button>
+      <button data-view="grid" title="网格视图" type="button" data-ico="grid"></button>
+      <button data-view="table" title="数据对比表" type="button" data-ico="table"></button>
       <i></i>
-      <button id="btn-sort" type="button">排序 ▾</button>
+      <button id="btn-sort" type="button" data-ico="sort" title="排序"></button>
       <div id="menu-sort" class="menu glass" hidden></div>
     </div>
 
-    <div class="glass right" id="sphere-right-ctrl">
-      <button id="btn-minus" title="缩小" type="button">−</button>
-      <button id="btn-reset" title="重置视角" type="button">◎</button>
-      <button id="btn-plus" title="放大" type="button">+</button>
+    <div class="glass right icon-group" id="sphere-right-ctrl">
+      <button id="btn-minus" title="缩小" type="button" data-ico="minus"></button>
+      <button id="btn-reset" title="重置视角" type="button" data-ico="reset"></button>
+      <button id="btn-plus" title="放大" type="button" data-ico="plus"></button>
     </div>
   </footer>
 
   <div id="tip" hidden></div>
 
-  <!-- Minimal Detail Lightbox -->
   <dialog id="modal-detail" aria-label="实测详情">
     <div class="modal-shell" tabindex="-1">
       <div class="modal-bar">
@@ -79,10 +75,10 @@
           <h2 id="d-title"></h2>
         </div>
         <div class="modal-btns">
-          <button id="d-prev" type="button" title="上一条 (←)">←</button>
-          <button id="d-next" type="button" title="下一条 (→)">→</button>
-          <button id="d-fav" type="button">☆ 收藏</button>
-          <button id="d-close" type="button" title="关闭 (Esc)">✕</button>
+          <button id="d-prev" type="button" title="上一条 (←)" data-ico="prev"></button>
+          <button id="d-next" type="button" title="下一条 (→)" data-ico="next"></button>
+          <button id="d-fav" type="button" title="收藏" data-ico="heart"></button>
+          <button id="d-close" type="button" title="关闭 (Esc)" data-ico="close"></button>
         </div>
       </div>
       <div class="modal-grid">
@@ -92,7 +88,6 @@
     </div>
   </dialog>
 
-  <!-- Minimal Bill Modal -->
   <dialog id="modal-bill" class="narrow" aria-label="汇总账单">
     <div class="modal-shell" tabindex="-1">
       <div class="modal-bar">
@@ -102,7 +97,7 @@
         </div>
         <div class="modal-btns">
           <button id="b-copy" type="button">复制 Markdown</button>
-          <button id="b-close" type="button" title="关闭">✕</button>
+          <button id="b-close" type="button" title="关闭" data-ico="close"></button>
         </div>
       </div>
       <div class="bill-content" id="b-content"></div>

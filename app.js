@@ -1,6 +1,27 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
+const ICONS = {
+  heart: "M20.5 5.7C18 3 14 4 12 7 10 4 6 3 3.5 5.7 0 10 4 15 12 21 20 15 24 10 20.5 5.7Z",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  filter: "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  pause: "M8 6v12m8-12v12",
+  play: "M7 5v14l12-7Z",
+  full: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  sphere: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 10 0 1 1-10 0 5 10 0 1 1 10 0M3 9h18M3 15h18",
+  grid: "M3 4h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z",
+  table: "M3 5h18v14H3ZM3 10h18M9 10v9",
+  sort: "M4 6h16M4 12h11M4 18h6",
+  minus: "M5 12h14",
+  plus: "M5 12h14M12 5v14",
+  reset: "M4 8V5h4m8 0h4v3m0 8v3h-4M8 19H4v-3M10 12h4",
+  prev: "M15 6l-6 6 6 6",
+  next: "M9 6l6 6-6 6",
+  close: "M6 6l12 12M18 6L6 18"
+};
+const svgIcon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === "pause" ? "2.4" : "1.65"}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+$$("[data-ico]").forEach((el) => el.insertAdjacentHTML("afterbegin", svgIcon(el.dataset.ico)));
+
 const PRICE = { input: 8, cached: 0.8, output: 40 };
 const TEST_DATE = "2026-12-12";
 const VOXEL = "./assets/p0-blender-voxel/";
@@ -483,7 +504,8 @@ function renderDetailHead() {
   $("#d-tag").textContent = `${item.track} · ${item.effort}`;
   $("#d-title").textContent = item.title;
   const fav = state.bookmarks.has(item.id);
-  $("#d-fav").textContent = fav ? "★ 已收藏" : "☆ 收藏";
+  $("#d-fav").innerHTML = svgIcon("heart");
+  $("#d-fav").title = fav ? "取消收藏" : "加入收藏";
   $("#d-fav").classList.toggle("fav-on", fav);
   $("#d-prev").onclick = () => openDetail(nav[(pos - 1 + nav.length) % nav.length].id);
   $("#d-next").onclick = () => openDetail(nav[(pos + 1) % nav.length].id);
@@ -609,7 +631,11 @@ $$("[data-view]").forEach((b) => {
     b.classList.add("on"); state.view = b.dataset.view; refresh();
   };
 });
-$("#btn-pause").onclick = (e) => { state.paused = !state.paused; e.currentTarget.textContent = state.paused ? "▶" : "⏸"; };
+$("#btn-pause").onclick = (e) => {
+  state.paused = !state.paused;
+  e.currentTarget.title = state.paused ? "继续旋转" : "暂停旋转";
+  e.currentTarget.innerHTML = svgIcon(state.paused ? "play" : "pause");
+};
 $("#btn-full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 $("#btn-minus").onclick = () => { state.targetZoom = Math.max(0.6, state.targetZoom / 1.15); };
 $("#btn-plus").onclick = () => { state.targetZoom = Math.min(1.8, state.targetZoom * 1.15); };
