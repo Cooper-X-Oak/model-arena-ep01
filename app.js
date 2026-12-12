@@ -26,6 +26,7 @@ const PRICE = { input: 8, cached: 0.8, output: 40 };
 const TEST_DATE = "2026-12-12";
 const VOXEL = "./assets/p0-blender-voxel/";
 const CODE = "./assets/p0-code2video/";
+const GYRO = "./assets/gyro/";
 
 function makeCodeCover(title, stat1, stat2, lines) {
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -128,8 +129,56 @@ node ./check-session.mjs
 - \`ECONNREFUSED\`：检查本地 3000 端口。
 - \`401\` / \`403\`：检查测试会话是否有效。`;
 
-// Strictly 6 unique real runs — zero duplicated cards, zero borrowed images
+// Strictly unique real runs — zero duplicated cards, zero borrowed images
 const RAW_RUNS = [
+  {
+    id: "t01-cyber-rain",
+    title: "《赛博雨夜霓虹街巷》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 876.39,
+    input: 2020940, cached: 1957376, output: 16168,
+    cover: GYRO + "t01-cyber-rain/preview.png",
+    summary: "纯 Python 建模中文霓虹灯牌、湿漉柏油路面粉蓝倒影、雨丝与穿行悬浮车，无头 Blender 5.2 EEVEE 渲出 8 秒 720p/24fps 成片，零黑帧零坏帧。",
+    caveat: "16 轮建模调试与渲染吃掉 202 万 Input（96.9% 缓存后 $2.72，无缓存全价 $16.81）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 完整建模并无头渲染 8 秒 1280×720 24fps 电影短片《赛博雨夜霓虹街巷》及高清封面图。要求潮湿反光路面、多层赛博霓虹中文招牌、蒸汽管道、动态雨丝与穿行悬浮车，EEVEE 体积雾与霓虹倒影拉满，ffprobe 校验零黑帧零坏帧。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t01-cyber-rain/cyber-rain.mp4", poster: GYRO + "t01-cyber-rain/preview.png" },
+      { label: "1080p 封面", type: "image", src: GYRO + "t01-cyber-rain/preview.png" }
+    ]
+  },
+  {
+    id: "t02-clay-bakery",
+    title: "《黏土定格微缩面包房》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 1342.76,
+    input: 1772394, cached: 1708032, output: 14542,
+    cover: GYRO + "t02-clay-bakery/preview.png",
+    summary: "手工黏土圆角质感砖瓦屋顶、旋转风车招牌、暖红烤炉与捧面包小白兔，带移轴景深环绕运镜，8 秒 720p/24fps 定格动画一次校验通过。",
+    caveat: "总耗时 22m23s（14 轮自检与渲染），含缓存 $2.46，无缓存全价 $14.76。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 建模并无头渲染 8 秒 1280×720 24fps 定格动画短片《黏土微缩面包房》及封面图。要求手工黏土柔和圆角与微粗糙质感、温暖橱窗灯光、旋转风车招牌、烤炉暖光呼吸与移轴浅景深环绕运镜。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t02-clay-bakery/clay-bakery.mp4", poster: GYRO + "t02-clay-bakery/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t02-clay-bakery/preview.png" }
+    ]
+  },
+  {
+    id: "t03-vangogh-3d",
+    title: "梵高《星月夜》3D 立体漫游",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 739.64,
+    input: 1449167, cached: 1387648, output: 14231,
+    cover: GYRO + "t03-vangogh-3d/preview.png",
+    summary: "用数百条 3D 立体旋涡发光笔触重构《星月夜》流动星空、弯月、柏树与暖光山村教堂，摄像机穿越柏树推向星空，8 秒 192 帧精确过检。",
+    caveat: "15 轮调试与渲染累计 144.9 万 Input（95.8% 缓存后 $2.17，无缓存全价 $12.16）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 将梵高《星月夜》重构为可穿行的 3D 立体世界，渲染 8 秒 1280×720 24fps 短片及封面图。要求数百条立体旋涡发光笔触组成流动星空与弯月、深绿柏树剪影、暖光山村教堂与推镜运镜。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t03-vangogh-3d/vangogh-3d.mp4", poster: GYRO + "t03-vangogh-3d/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t03-vangogh-3d/preview.png" }
+    ]
+  },
   {
     id: "blender-voxel",
     title: "《落日灯塔港》Blender 5.2 体素短片",
@@ -325,6 +374,7 @@ function getFiltered() {
 
 function refresh() {
   visible = getFiltered();
+  $("#all-num").textContent = `(${RUNS.length})`;
   $("#btn-bill").textContent = `账单 ${fmtUsd(TOTALS.costCached)}`;
   $("#saved-num").textContent = `(${state.bookmarks.size})`;
   $("#btn-all").classList.toggle("on", !state.savedOnly);
@@ -558,6 +608,7 @@ function renderDetailInfo() {
 }
 
 function openBill() {
+  $("#bill-title").textContent = `${RUNS.length} 轮实测总花销`;
   $("#b-content").innerHTML = `
     <dl class="i-grid">
       <div class="i-cell"><dt>含缓存合计</dt><dd class="gold">${fmtUsd(TOTALS.costCached)}</dd></div>
