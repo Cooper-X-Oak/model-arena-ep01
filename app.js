@@ -89,13 +89,13 @@ const EN_RUNS = {
     title: "Mini SimCity (Playable 2.5D Sandbox)",
     summary: "Zero-dependency single HTML isometric city builder with zoning, auto traffic, day/night lights & live civic feed. Passed offline Playwright checks with zero errors.",
     caveat: "14 self-check turns used 1.33M input tokens (95.5% cached: $2.34 vs $11.50 uncached).",
-    media: ["Play Live", "HD Cover"]
+    media: ["Live Canvas", "HD Cover"]
   },
   "t10-lowpoly-planet": {
     title: "Low-Poly Tiny Planet Explorer",
     summary: "Zero-dependency single HTML 3D planet walker with WASD/mouse spherical movement, day/night toggle, orbiting satellite & procedural terrain regeneration.",
     caveat: "15 self-check turns used 1.26M input tokens (95.2% cached: $2.34 vs $10.98 uncached).",
-    media: ["Play Live", "HD Cover"]
+    media: ["Live Canvas", "HD Cover"]
   },
   "t04-ink-waterfall": {
     title: "Chinese Ink Wash Waterfall (Blender 5.2)",
@@ -190,7 +190,7 @@ const RAW_RUNS = [
     caveat: "14 轮自检累计 133.2 万 Input（95.5% 缓存后 $2.34，无缓存全价 $11.50）。",
     prompt: "创建单文件离线 HTML，实现等距 2.5D/3D《微型模拟城市》可玩交互页：支持点击地块建造住宅/商业/公园/道路，自动生成行驶小车与昼夜灯光切换，右上角显示人口/资金/幸福度与实时城市微事件流。",
     media: [
-      { label: "现场试玩", type: "iframe", src: GYRO + "t09-mini-simcity/index.html" },
+      { label: "交互画布", type: "iframe", src: GYRO + "t09-mini-simcity/index.html" },
       { label: "高清封面", type: "image", src: GYRO + "t09-mini-simcity/preview.png" }
     ]
   },
@@ -206,7 +206,7 @@ const RAW_RUNS = [
     caveat: "15 轮自检累计 126.0 万 Input（95.2% 缓存后 $2.34，无缓存全价 $10.98）。",
     prompt: "创建单文件离线 HTML，实现可互动的 3D《低多边形微型星球漫游》：漂浮在星空中的 Low-Poly 绿色海洋小星球（带雪山、松林、小木屋、飘动白云与环绕卫星），支持键盘/鼠标操控探险家绕球面行走、切换昼夜与随机重生成地形。",
     media: [
-      { label: "现场试玩", type: "iframe", src: GYRO + "t10-lowpoly-planet/index.html" },
+      { label: "交互画布", type: "iframe", src: GYRO + "t10-lowpoly-planet/index.html" },
       { label: "高清封面", type: "image", src: GYRO + "t10-lowpoly-planet/preview.png" }
     ]
   },
@@ -697,13 +697,17 @@ function renderDetailMedia() {
   const item = RUNS.find((r) => r.id === state.activeId);
   if (!item) return;
   const m = item.media[state.mediaIdx] || item.media[0];
-  const sw = item.media.length > 1
-    ? `<div class="m-switch">${item.media.map((x, i) => `<button class="${i === state.mediaIdx ? "on" : ""}" data-i="${i}" type="button">${rMediaLabel(item, i, x.label)}</button>`).join("")}</div>`
+  const liveItem = item.media.find((x) => x.type === "iframe");
+  const openBtn = liveItem
+    ? `<a target="_blank" rel="noopener" href="${liveItem.src}" style="margin-left:auto;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;background:rgba(229,184,105,0.18);border:1px solid rgba(229,184,105,0.55);color:#e5b869">${t().openFull}</a>`
+    : "";
+  const sw = (item.media.length > 1 || openBtn)
+    ? `<div class="m-switch">${item.media.map((x, i) => `<button class="${i === state.mediaIdx ? "on" : ""}" data-i="${i}" type="button">${rMediaLabel(item, i, x.label)}</button>`).join("")}${openBtn}</div>`
     : "";
   const body = m.type === "video"
     ? `<div class="m-box"><video controls autoplay loop muted playsinline poster="${m.poster || ""}" src="${m.src}"></video></div>`
     : m.type === "iframe"
-      ? `<div class="m-box"><iframe src="${m.src}" style="width:100%;height:100%;border:0"></iframe></div><a class="copy-btn" target="_blank" rel="noopener" href="${m.src}" style="text-decoration:none;margin-top:4px">${t().openFull}</a>`
+      ? `<div class="m-box"><iframe src="${m.src}" style="width:100%;height:100%;border:0"></iframe></div>`
       : `<div class="m-box"><img src="${m.src}" alt="${rMediaLabel(item, state.mediaIdx, m.label)}"></div>`;
   $("#d-media").innerHTML = sw + body;
   $$("#d-media .m-switch button").forEach((b) => { b.onclick = () => { state.mediaIdx = Number(b.dataset.i); renderDetailMedia(); }; });
