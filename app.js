@@ -31,6 +31,38 @@ const GYRO = "./assets/gyro/";
 // Pure visual 3D / Code2Video showcase runs (zero repeated cards, zero non-visual text clutter)
 const RAW_RUNS = [
   {
+    id: "t04-ink-waterfall",
+    title: "《东方水墨山水飞瀑》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 663.35,
+    input: 1400290, cached: 1339008, output: 15321,
+    cover: GYRO + "t04-ink-waterfall/preview.png",
+    summary: "宣纸肌理、浓淡墨山分层、朱砂红日、悬崖暖灯红亭、白练飞瀑云雾与蓑衣孤舟倒影，纯 Python 调 Blender 5.2 三渲二出片 8 秒 192 帧。",
+    caveat: "13 轮调试与渲染累计 140 万 Input（95.6% 缓存后 $2.17，无缓存全价 $11.82）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 构建风格化三渲二《东方水墨山水飞瀑》，渲染 8 秒 1280×720 24fps 短片及封面图。要求宣纸微黄底色、墨色浓淡分层远山、流动白练瀑布与飘渺云雾、点缀朱砂红亭与江面孤舟漂移，ffprobe 校验通过。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t04-ink-waterfall/ink-waterfall.mp4", poster: GYRO + "t04-ink-waterfall/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t04-ink-waterfall/preview.png" }
+    ]
+  },
+  {
+    id: "t05-clockwork-tower",
+    title: "《精密黄铜发条钟楼》Blender 5.2",
+    track: "3D 渲染",
+    effort: "medium",
+    timeSec: 2883.45,
+    input: 1886886, cached: 1769856, output: 12269,
+    cover: GYRO + "t05-clockwork-tower/preview.png",
+    summary: "12 个黄铜/精钢齿轮按真实齿比反向啮合联动（自主通过 2,304 次相位校验），配罗马数字表盘、金属摆锤与侧逆光钢架，8 秒 192 帧零穿模。",
+    caveat: "金属 PBR 渲染较重，总耗时 48m03s；11 轮累计 188.7 万 Input（93.8% 缓存后 $2.84，全价 $15.59）。",
+    prompt: "调用本机 Blender 5.2.0 用 Python 建模并渲染 8 秒 1280×720 24fps 短片《精密黄铜发条钟楼》及封面图。要求至少 12 个啮合准确的黄铜/精钢齿轮按真实齿比反向联动旋转、摆锤与发光玻璃钟面、戏剧性侧逆光金属高光，ffprobe 校验通过。",
+    media: [
+      { label: "成片 (8s)", type: "video", src: GYRO + "t05-clockwork-tower/clockwork-tower.mp4", poster: GYRO + "t05-clockwork-tower/preview.png" },
+      { label: "高清封面", type: "image", src: GYRO + "t05-clockwork-tower/preview.png" }
+    ]
+  },
+  {
     id: "t01-cyber-rain",
     title: "《赛博雨夜霓虹街巷》Blender 5.2",
     track: "3D 渲染",
