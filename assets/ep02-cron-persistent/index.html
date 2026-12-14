@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Compose cron expressions, inspect time zones and simulate overlapping jobs. Everything runs locally.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Cron &amp; Schedule Workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232451eb'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M16 8v8l6 3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cron-engine.js"></script>
+  <script defer src="conflict-auditor.js"></script>
+  <script defer src="exporters.js"></script>
+  <script defer src="graphics.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="container bar">
+      <h1><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="11" fill="currentColor"/><g fill="none" stroke="white" stroke-width="2.6"><path d="M20 7a13 13 0 1 1-13 13" stroke-linecap="round"/><path d="M7.5 16l3-1M9.9 11.8l2.4 2M14.3 8.3l1.3 3"/><path d="M20 12v8l6 3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>Cron &amp; Schedule <span class="brand-end">Workbench</span></span></h1>
+      <nav aria-label="Workspace">
+        <button data-page="composer" aria-current="page"><i data-i="sliders"></i>Composer</button>
+        <button data-page="fleet"><i data-i="layers"></i>Job fleet <b id="fleet-count">6</b></button>
+        <button data-page="exports"><i data-i="code"></i>Export</button>
+      </nav>
+      <div class="tools">
+        <button data-action="keys" class="icon-btn shortcut" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><i data-i="keyboard"></i></button>
+        <button data-action="theme" class="icon-btn" aria-label="Toggle theme" title="Toggle theme (T)" id="theme"></button>
+        <span class="separator"></span>
+        <button data-action="share" class="btn share" aria-label="Share workspace"><i data-i="share"></i><span>Share</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <noscript>Enable JavaScript to compute schedules in this browser.</noscript>
+    <div id="notice" role="alert" hidden></div>
+    <section id="composer" aria-label="Composer">
+      <div class="workspace">
+        <article class="panel editor">
+          <div class="heading">
+            <h2>Cron expression</h2>
+            <div class="inline">
+              <button class="subtle" data-action="quick"><i data-i="wand"></i>Quick compose</button>
+              <span class="separator"></span>
+              <button class="subtle" data-action="presets">Presets<i data-i="down"></i></button>
+            </div>
+          </div>
+          <div class="expr-line">
+            <input id="expression" aria-label="Cron expression" aria-describedby="description" maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="* * * * *">
+            <button id="copy-cron" class="icon-btn" data-action="copy-cron" title="Copy expression" aria-label="Copy expression"><i data-i="copy"></i></button>
+          </div>
+          <div id="fields" class="fields"></div>
+          <div id="description" role="status"></div>
+          <div class="editor-bottom">
+            <button id="source-zone" class="btn zone" data-action="source-zone"></button>
+            <button id="save" class="btn primary" data-action="save"><i data-i="plus"></i>Add to fleet</button>
+          </div>
+        </article>
+        <article class="panel upcoming">
+          <div class="heading">
+            <h2>Upcoming runs</h2>
+            <button data-action="runs" class="link" id="view-runs">View all<i data-i="arrow"></i></button>
+          </div>
+          <div id="upcoming"></div>
+        </article>
+      </div>
+      <article class="panel matrix">
+        <div class="heading matrix-head">
+          <h2><i data-i="globe"></i>Time zone matrix</h2>
+          <div class="inline range">
+            <div class="date-nav">
+              <button class="icon-btn" aria-label="Previous day" data-action="prev"><i data-i="left"></i></button>
+              <label class="date-select"><i data-i="calendar"></i><span id="day-label"></span><input id="matrix-date" type="date" aria-label="Matrix date" min="1900-01-01" max="9999-12-29"></label>
+              <button class="icon-btn" aria-label="Next day" data-action="next"><i data-i="right"></i></button>
+            </div>
+            <button class="btn small" data-action="add-zone"><i data-i="plus"></i>Add zone</button>
+          </div>
+        </div>
+        <div id="matrix"></div>
+        <div class="matrix-bottom">
+          <div id="matrix-info" aria-live="polite"></div>
+          <div class="legend"><span><b class="key selected-key"></b>Selected run</span><span><b class="key shifted"></b>Day shift</span><span>Fewer <b class="density-key"><b></b><b></b><b></b><b></b><b></b></b> More</span></div>
+        </div>
+      </article>
+    </section>
+    <section id="fleet" aria-label="Job fleet" hidden></section>
+    <section id="exports" aria-label="Export" hidden></section>
+    <footer>
+      <span id="local-status"></span>
+      <div class="inline">
+        <button class="subtle" data-action="syntax"><i data-i="book"></i>Syntax guide</button>
+        <button class="subtle" data-action="keys"><i data-i="keyboard"></i>Shortcuts</button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="heading"><h2 id="dialog-title"></h2><button class="icon-btn" aria-label="Close" data-action="close"><i data-i="x"></i></button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div role="status" id="toast" hidden></div>
+  <div role="tooltip" id="tooltip" hidden></div>
+  <datalist id="zone-list"></datalist>
+</body>
+</html>

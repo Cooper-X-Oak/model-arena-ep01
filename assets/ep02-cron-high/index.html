@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cron &amp; Schedule Workbench</title>
+  <meta name="theme-color" content="#f5f5f4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fa5416'/%3E%3Cpath stroke='white' stroke-width='3' d='M7 12v8m6-14v20m6-17v14m6-11v8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cron-engine.js"></script>
+  <script defer src="conflict-auditor.js"></script>
+  <script defer src="exporters.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap toolbar">
+    <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#fa561b"/><path stroke="white" stroke-width="3.3" stroke-linecap="round" d="M7 15v6m5.5-11v16M18 7v22m5.5-17v12m5.5-9v6"/></svg><h1>Cron &amp; Schedule <span>Workbench</span></h1></div>
+    <div class="actions">
+      <span class="live"><i></i><time id="clock"></time> UTC</span>
+      <button data-action="keys" class="iconbtn shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" data-icon="keyboard"></button>
+      <button data-action="theme" class="iconbtn" aria-label="Toggle color theme" title="Toggle theme (T)" id="theme"></button>
+      <span class="divider"></span>
+      <button data-action="share" class="button" aria-label="Share fleet" data-icon="share"><span>Share</span></button>
+      <button data-action="export" class="button dark" aria-label="Export schedule" data-icon="download"><span>Export</span></button>
+    </div>
+  </div></header>
+  <noscript>Enable JavaScript to calculate schedules locally.</noscript>
+  <main class="wrap layout">
+    <aside class="stack">
+      <section class="card fleet">
+        <div class="heading"><h2>Job fleet <span class="badge" id="count"></span></h2>
+          <button class="iconbtn" data-action="manage" data-icon="more" aria-label="Fleet options" title="Fleet options"></button>
+        </div>
+        <div id="jobs"></div>
+        <button class="button add" data-action="add" data-icon="plus">Add job</button>
+      </section>
+      <section id="summary" class="card audit"></section>
+    </aside>
+    <div class="stack content">
+      <section id="editor" class="card editor"></section>
+      <section class="card matrix">
+        <div class="heading">
+          <h2><span data-icon="globe"></span>Timezone matrix</h2>
+          <div class="actions">
+            <div class="segment" id="scope"><button data-action="single" aria-pressed="true">Job</button><button data-action="all" aria-pressed="false">Fleet</button></div>
+            <button class="button small" data-icon="plus" data-action="zone">Add zone</button>
+          </div>
+        </div>
+        <div id="heat"></div>
+      </section>
+      <section class="card runs">
+        <div class="heading"><h2><span data-icon="calendar"></span>Upcoming runs</h2>
+          <select aria-label="Number of upcoming runs" id="limit"><option value="5">Next 5</option><option value="10">Next 10</option><option value="20">Next 20</option><option value="50">Next 50</option></select>
+        </div>
+        <div id="upcoming"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span data-icon="lock"></span> Runs locally · No data sent <button data-action="keys">Keyboard shortcuts</button></footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" popover="manual"></div>
+</body>
+</html>

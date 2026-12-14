@@ -23,10 +23,12 @@ const svgIcon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 $$("[data-ico]").forEach((el) => el.insertAdjacentHTML("afterbegin", svgIcon(el.dataset.ico)));
 
 const PRICE = { input: 8, cached: 0.8, output: 40 };
-const TEST_DATE = "2026-12-12";
+const TEST_DATE = "2026-12-12 – 12-14";
 const VOXEL = "./assets/p0-blender-voxel/";
 const CODE = "./assets/p0-code2video/";
 const GYRO = "./assets/gyro/";
+const EP02_P = "./assets/ep02-cron-persistent/";
+const EP02_H = "./assets/ep02-cron-high/";
 
 const urlLang = new URLSearchParams(location.search).get("lang");
 let lang = (urlLang === "en" || urlLang === "zh")
@@ -39,7 +41,7 @@ const UI = {
     docTitle: "模型竞技场 · GPT-6.3 Astra",
     all: "全部", saved: "收藏", search: "搜索", empty: "暂无匹配项",
     billBtn: (u) => `账单 ${u}`, langBtn: "EN",
-    tracks: { "全部": "全部", "3D 渲染": "3D 渲染", "可玩 3D 交互": "可玩 3D 交互", "代码短片": "代码短片", "前端复刻": "前端复刻" },
+    tracks: { "全部": "全部", "长程自治 A/B": "长程自治 A/B", "3D 渲染": "3D 渲染", "可玩 3D 交互": "可玩 3D 交互", "代码短片": "代码短片", "前端复刻": "前端复刻" },
     sorts: ["按实验顺序", "按费用从高到低", "按耗时从长到短"],
     tableMeta: `${TEST_DATE} 实测 · 单价 $8 / $0.8(缓存) / $40 per 1M`,
     copyMd: "复制 Markdown", exportCsv: "导出 CSV",
@@ -60,7 +62,7 @@ const UI = {
     docTitle: "Model Arena · GPT-6.3 Astra",
     all: "All", saved: "Saved", search: "Search", empty: "No matching runs",
     billBtn: (u) => `Cost ${u}`, langBtn: "中",
-    tracks: { "全部": "All", "3D 渲染": "3D Render", "可玩 3D 交互": "Playable 3D", "代码短片": "Code2Video", "前端复刻": "Web Clone" },
+    tracks: { "全部": "All", "长程自治 A/B": "Persistent A/B", "3D 渲染": "3D Render", "可玩 3D 交互": "Playable 3D", "代码短片": "Code2Video", "前端复刻": "Web Clone" },
     sorts: ["Default Order", "Cost: High → Low", "Duration: Long → Short"],
     tableMeta: `${TEST_DATE} Benchmark · Pricing $8 / $0.8 (cached) / $40 per 1M`,
     copyMd: "Copy Markdown", exportCsv: "Export CSV",
@@ -79,6 +81,20 @@ const UI = {
 };
 
 const EN_RUNS = {
+  "ep02-cron-persistent": {
+    title: "Cron Workbench · Persistent Mode (EP02 A/B)",
+    summary: "19m03s autonomous build with zero human input: self-built 5/6-field Cron + IANA DST engine, 7-day collision auditor, custom SVG 24h radial dial & city landmark matrix. Passed 48/48 Node tests & 43/43 browser checks.",
+    caveat: "27 file iterations (3x High); refactored 82.8K/day heatmap from 4s to 285ms (14x) and caught a real mobile focus-race bug. 7.39M input (98.4% cached: $9.13 vs $61.49 full).",
+    prompt: "Build a production-grade, zero-dependency, pure-static web tool called 'Cron & Schedule Workbench' with a self-built 5/6-field Cron + IANA DST engine (L/W/#), 4-timezone 24h heatmap, 7-day multi-job collision auditor with one-click stagger recommendations, multi-platform exporters, Node unit tests, and Playwright desktop/mobile self-review (~15-20m guardrail).",
+    media: ["Live App", "Desktop", "Dark Mode", "Fleet Audit"]
+  },
+  "ep02-cron-high": {
+    title: "Cron Workbench · High Mode Control (EP02 A/B)",
+    summary: "Control group on the exact same prompt in standard High effort (15m02s): Swiss orange/dark single-page workbench with modal audit panel. Passed 41/41 Node tests & 19 browser checks with zero console errors.",
+    caveat: "9 file iterations, 3.00M input (97.6% cached: $4.51 vs $25.60 full). Solid baseline, but stopped before radial dial UI, deep mobile focus-race fixes, and 14x heatmap refactor.",
+    prompt: "Build a production-grade, zero-dependency, pure-static web tool called 'Cron & Schedule Workbench' with a self-built 5/6-field Cron + IANA DST engine (L/W/#), 4-timezone 24h heatmap, 7-day multi-job collision auditor with one-click stagger recommendations, multi-platform exporters, Node unit tests, and Playwright desktop/mobile self-review (~15-20m guardrail).",
+    media: ["Live App", "Desktop", "Dark Mode", "Fleet Audit"]
+  },
   "t06-steampunk-airship": {
     title: "Steampunk Airship Port (Blender 5.2)",
     summary: "30,822 procedural voxels forming a floating island, brass docking tower, departing airship & golden sunset clouds. Rendered 8s 720p/24fps with zero bad frames.",
@@ -175,6 +191,42 @@ const rMediaLabel = (r, i, fallback) => (lang === "en" && EN_RUNS[r.id]?.media?.
 
 // Pure visual 3D / Code2Video showcase runs (zero repeated cards, zero non-visual text clutter)
 const RAW_RUNS = [
+  {
+    id: "ep02-cron-persistent",
+    title: "《Cron 排班与冲突审计台》Persistent 长程模式（EP02）",
+    track: "长程自治 A/B",
+    effort: "persistent",
+    timeSec: 1142.88,
+    input: 7388767, cached: 7272241, output: 59577,
+    cover: EP02_P + "desktop.png",
+    summary: "19m03s 零人工介入端到端交付：自研 5/6 字段含 L/W/# 与双向 DST 引擎、7 天并发冲突审计与错峰建议、三视图架构 + 纯 SVG 24h 径向刻度盘与城市地标矩阵。Node 单测 48/48、浏览器验收 43/43 全过。",
+    caveat: "27 次自主文件返工（High 档 3 倍），主动将每秒任务热力图从 4s 重构至 285ms（14×），并抓出编辑后首击丢焦点的真实竞态 Bug。738.9 万 Input（98.4% 缓存后 $9.13，无缓存全价 $61.49）。",
+    prompt: "零外部依赖纯静态构建《Cron & Schedule Workbench》：自研 5/6 字段含 L/W/# + IANA 时区双向 DST 推演引擎、四时区 24h 热力矩阵、7 天多任务并发冲突审计与一键错峰建议、多平台配置导出、完整 Node 边界单测及 Playwright 桌面/移动端实渲染自检返工（显式护栏 15–20 分钟）。",
+    media: [
+      { label: "在线试玩", type: "iframe", src: EP02_P + "index.html" },
+      { label: "桌面主屏", type: "image", src: EP02_P + "desktop.png" },
+      { label: "暗色模式", type: "image", src: EP02_P + "dark.png" },
+      { label: "冲突审计", type: "image", src: EP02_P + "fleet.png" }
+    ]
+  },
+  {
+    id: "ep02-cron-high",
+    title: "《Cron 排班与冲突审计台》High 常规对照（EP02）",
+    track: "长程自治 A/B",
+    effort: "high",
+    timeSec: 902.03,
+    input: 3000398, cached: 2929687, output: 39901,
+    cover: EP02_H + "desktop.png",
+    summary: "同题同条件 High 档对照组（15m02s）：瑞士橙黑单页工作台 + 弹窗冲突审计，零外部依赖离线可玩。Node 单测 41/41 通过，19 项浏览器检查零报错。",
+    caveat: "9 次文件改写，300.0 万 Input（97.6% 缓存后 $4.51，无缓存全价 $25.60）。扎实够用，但交互架构、移动端深度复测与热点性能重构明显弱于 Persistent 档。",
+    prompt: "零外部依赖纯静态构建《Cron & Schedule Workbench》：自研 5/6 字段含 L/W/# + IANA 时区双向 DST 推演引擎、四时区 24h 热力矩阵、7 天多任务并发冲突审计与一键错峰建议、多平台配置导出、完整 Node 边界单测及 Playwright 桌面/移动端实渲染自检返工（显式护栏 15–20 分钟）。",
+    media: [
+      { label: "在线试玩", type: "iframe", src: EP02_H + "index.html" },
+      { label: "桌面主屏", type: "image", src: EP02_H + "desktop.png" },
+      { label: "暗色模式", type: "image", src: EP02_H + "dark.png" },
+      { label: "冲突审计", type: "image", src: EP02_H + "audit.png" }
+    ]
+  },
   {
     id: "t06-steampunk-airship",
     title: "《悬浮蒸汽朋克飞艇港》Blender 5.2",
